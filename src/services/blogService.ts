@@ -54,3 +54,8 @@ export async function updateArticle(slug: string, payload: ArticleUpdatePayload)
 export async function deleteArticle(slug: string): Promise<void> {
     await api.delete(`/articles/${slug}/`);
 }
+
+export async function getMyArticles(): Promise<Article[]> {
+    const response = await api.get<Article[]>('/users/me/articles/');
+    return response.data;
+}

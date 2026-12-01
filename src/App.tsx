@@ -14,6 +14,7 @@ import './App.css';
 import PrivateAdminRoute from "./PrivateAdminRoute.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import Dashboard from "./pages/Dashboard.tsx";
 
 function App() {
     return (
@@ -48,11 +49,19 @@ function App() {
                     }
                 />
                 <Route
-                path="admin"
-                element={
-                <PrivateAdminRoute>
-                    <AdminDashboard />
-                </PrivateAdminRoute>
+                    path="dashboard"
+                    element={
+                        <PrivateRoute>
+                            <Dashboard />
+                        </PrivateRoute>
+                    }
+                />
+                <Route
+                    path="admin"
+                    element={
+                        <PrivateAdminRoute>
+                            <AdminDashboard />
+                        </PrivateAdminRoute>
             }
                 />
                 <Route path="blog/:slug" element={<ArticleDetail />} />

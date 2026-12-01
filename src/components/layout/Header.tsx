@@ -91,6 +91,9 @@ function Header() {
                     {link.name}
                   </Link>
                 ))}
+                {state.user?.is_active && (
+                    <Link to="/dashboard" className={navLinkClass}>Dashboard</Link>
+                )}
                 {state.user?.is_staff && (
                     <Link to="/admin" className={navLinkClass}>Admin</Link>
                 )}
@@ -172,6 +175,9 @@ function Header() {
               {link.name}
             </Link>
           ))}
+          {state.user?.is_active && (
+              <Link to="/dashboard" className={mobileNavLinkClass}>Dashboard</Link>
+          )}
           {state.user?.is_staff && (
               <Link to="/admin" className={mobileNavLinkClass}>Admin</Link>
           )}
