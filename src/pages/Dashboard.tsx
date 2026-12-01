@@ -1,0 +1,266 @@
+import {useAuth} from "../context/AuthContext.tsx";
+import {useState} from "react";
+import ConfirmModal from "../components/ui/ConfirmModal.tsx";
+import {Link} from "react-router-dom";
+import {useUserArticles} from "../hooks/useUserArticles.ts";
+import {useUserProfile} from "../hooks/useUserProfile.ts";
+
+type DashboardTab = 'articles' | 'informations';
+
+function Dashboard()
+    {
+        const { state, dispatch } = useAuth();
+        const [activeTab, setActiveTab] = useState<DashboardTab>('articles');
+
+        const {
+            articles,
+            loadingArticles,
+            articlesError,
+            deletingSlug,
+            articleToDelete,
+            articleActionMessage,
+            setArticleToDelete,
+            handleDeleteArticle,
+        } = useUserArticles();
+
+        const {
+            profile,
+            loadingProfile,
+            profileError,
+            profileActionMessage,
+            updatingProfile,
+            setProfile,
+            handleUpdateProfile,
+            handleChangePassword,
+            oldPassword,
+            setOldPassword,
+            newPassword,
+            setNewPassword,
+            confirmPassword,
+            setConfirmPassword,
+            updatingPassword,
+            passwordMessage,
+        } = useUserProfile(state.user, dispatch);
+
+
+
+        const tabClass = (tab: DashboardTab) =>
+            `px-6 py-2 rounded-xl text-sm font-medium transition ${
+                activeTab === tab
+                    ? 'bg-purple-600 text-white'
+                    : 'border-2 border-purple-light text-white hover:bg-purple-light hover:text-blue-gray-900'
+            }`;
+
+        return (
+            <>
+                {/* Modale confirmation suppression article */}
+                <ConfirmModal
+                    isOpen={!!articleToDelete}
+                    title="Supprimer l'article"
+                    message="Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible."
+                    confirmLabel="Supprimer"
+                    cancelLabel="Annuler"
+                    onConfirm={handleDeleteArticle}
+                    onCancel={() => setArticleToDelete(null)}
+                />
+
+                {/* En-tête */}
+                <div className="text-center mb-8 lg:mb-12 max-w-4xl mx-auto">
+                    <h1 className="text-white font-extrabold text-4xl mb-6 lg:text-6xl">
+                        Mon compte
+                    </h1>
+                    <p className="text-white lg:text-lg">
+                        Bienvenue {state.user?.first_name} — gérez vos articles et vos informations.
+                    </p>
+                </div>
+
+                {/* Statistiques */}
+                {/*<div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark text-center">
+                        <p className="text-gray-400 text-sm mb-2">Mes articles</p>
+                        <p className="text-white font-extrabold text-4xl">{articles.length}</p>
+                    </div>
+                    <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark text-center">
+                        <p className="text-gray-400 text-sm mb-2">Inscrit depuis</p>
+                        <p className="text-white font-extrabold text-lg">
+                            {state.user ? new Date(state.user.date_joined || Date.now()).toLocaleDateString('fr-FR', {
+                                year: 'numeric', month: 'long', day: 'numeric',
+                            }) : '-'}
+                        </p>
+                    </div>
+                </div>*/}
+
+                {/* Onglets */}
+                <div className="max-w-4xl mx-auto flex gap-4 mb-8">
+                    <button className={tabClass('articles')} onClick={() => setActiveTab('articles')}>
+                        Mes articles
+                    </button>
+                    <button className={tabClass('informations')} onClick={() => setActiveTab('informations')}>
+                        Informations
+                    </button>
+                </div>
+
+                {/* ===== ONGLET ARTICLES ===== */}
+                {activeTab === 'articles' && (
+                    <div className="max-w-4xl mx-auto flex flex-col gap-4">
+                        {articleActionMessage && (
+                            <p className="text-green-400 text-sm text-center">{articleActionMessage}</p>
+                        )}
+                        {articlesError && (
+                            <p className="text-red-400 text-center">{articlesError}</p>
+                        )}
+                        {loadingArticles && (
+                            <p className="text-white text-center">Chargement de vos articles...</p>
+                        )}
+                        {!loadingArticles && articles.length === 0 && (
+                            <p className="text-white text-center">Vous n'avez aucun article. <Link to="/blog/new" className="text-purple-light hover:text-white">Créer un article</Link></p>
+                        )}
+                        {articles.map((article) => (
+                            <div
+                                key={article.slug}
+                                className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark"
+                            >
+                                <div className="flex justify-between items-start gap-4 mb-2">
+                                    <h2 className="text-white font-bold text-lg">{article.title}</h2>
+                                    <div className="flex items-center gap-4 shrink-0">
+                                        <Link
+                                            to={`/blog/${article.slug}`}
+                                            className="text-purple-light hover:text-white text-sm transition"
+                                        >
+                                            Voir
+                                        </Link>
+                                        <button
+                                            onClick={() => setArticleToDelete(article.slug)}
+                                            disabled={deletingSlug === article.slug}
+                                            className="text-red-400 hover:text-red-300 text-sm transition disabled:opacity-50"
+                                        >
+                                            {deletingSlug === article.slug ? 'Suppression...' : 'Supprimer'}
+                                        </button>
+                                    </div>
+                                </div>
+                                <p className="text-gray-400 text-sm mb-2">
+                                    {new Date(article.created_at).toLocaleDateString('fr-FR', {
+                                        year: 'numeric', month: 'long', day: 'numeric',
+                                    })}
+                                </p>
+                                <p className="text-gray-300 line-clamp-2">{article.content}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* ===== ONGLET INFORMATIONS ===== */}
+                {activeTab === 'informations' && (
+                    <div className="max-w-4xl mx-auto flex flex-col gap-6">
+                        {profileActionMessage && (
+                            <p className="text-green-400 text-sm text-center">{profileActionMessage}</p>
+                        )}
+                        {profileError && (
+                            <p className="text-red-400 text-center">{profileError}</p>
+                        )}
+
+                        {/* Section Profil */}
+                        <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark">
+                            <h2 className="text-white font-bold text-lg mb-4">Mes informations</h2>
+                            {loadingProfile ? (
+                                <p className="text-white">Chargement...</p>
+                            ) : (
+                                <form onSubmit={handleUpdateProfile} className="space-y-4">
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-gray-400 text-sm mb-1">Prénom</label>
+                                            <input
+                                                type="text"
+                                                value={profile.firstname}
+                                                onChange={(e) =>
+                                                    setProfile({ ...profile, firstname: e.target.value })
+                                                }
+                                                className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-600"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-gray-400 text-sm mb-1">Nom</label>
+                                            <input
+                                                type="text"
+                                                value={profile.lastname}
+                                                onChange={(e) =>
+                                                    setProfile({ ...profile, lastname: e.target.value })
+                                                }
+                                                className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-600"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-gray-400 text-sm mb-1">Email</label>
+                                        <input
+                                            type="email"
+                                            value={profile.email}
+                                            disabled
+                                            className="w-full bg-blue-gray-900 border border-gray-600 rounded-xl px-4 py-2 text-gray-500 cursor-not-allowed opacity-50"
+                                        />
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        disabled={updatingProfile}
+                                        className="px-6 py-2 rounded-xl text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition disabled:opacity-50"
+                                    >
+                                        {updatingProfile ? 'Mise à jour...' : 'Enregistrer les modifications'}
+                                    </button>
+                                </form>
+                            )}
+                        </div>
+
+                        {/* Section Mot de passe */}
+                        <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark">
+                            <h2 className="text-white font-bold text-lg mb-4">Changer mon mot de passe</h2>
+                            {passwordMessage && (
+                                <p className={`text-sm text-center mb-4 ${
+                                    passwordMessage.includes('succès') ? 'text-green-400' : 'text-red-400'
+                                }`}>
+                                    {passwordMessage}
+                                </p>
+                            )}
+                            <form onSubmit={handleChangePassword} className="space-y-4">
+                                <div>
+                                    <label className="block text-gray-400 text-sm mb-1">Mot de passe actuel</label>
+                                    <input
+                                        type="password"
+                                        value={oldPassword}
+                                        onChange={(e) => setOldPassword(e.target.value)}
+                                        className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-600"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-gray-400 text-sm mb-1">Nouveau mot de passe</label>
+                                    <input
+                                        type="password"
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-600"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-gray-400 text-sm mb-1">Confirmer le mot de passe</label>
+                                    <input
+                                        type="password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-600"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    disabled={updatingPassword}
+                                    className="px-6 py-2 rounded-xl text-sm font-medium bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50"
+                                >
+                                    {updatingPassword ? 'Changement...' : 'Changer le mot de passe'}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                )}
+            </>
+        );
+
+    }
+export default Dashboard;
