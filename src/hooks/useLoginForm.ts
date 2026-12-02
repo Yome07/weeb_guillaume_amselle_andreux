@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { login } from '../services/authService';
 import {useAuth} from "../context/AuthContext";
 
@@ -13,6 +13,10 @@ interface UseLoginFormReturn {
   handleSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }
 
+interface LoginNavigationState {
+  returnTo?: string;
+}
+
 /**
  * Hook personnalisé pour gérer la logique du formulaire de connexion
  * Gère l'état des champs email et password
@@ -24,6 +28,17 @@ export function useLoginForm(): UseLoginFormReturn {
   const { dispatch } = useAuth();
   const [searchParams] = useSearchParams(); // Pour récupérer l'email de l'URL
   const navigate = useNavigate();
+
+  const location = useLocation();
+  const navigationState = location.state as LoginNavigationState | null;
+  const requestedDestination = navigationState?.returnTo;
+
+  const destination =
+      typeof requestedDestination === 'string'  &&
+      requestedDestination.startsWith('/') &&
+      !requestedDestination.startsWith('//')
+        ? requestedDestination
+        : '/';
 
   // Récupérer l'email depuis l'URL
   const emailFromUrl = searchParams.get('email') || '';
@@ -51,8 +66,8 @@ export function useLoginForm(): UseLoginFormReturn {
         payload: data.user,
       });
 
-      // Rediriger vers la page d'accueil après connexion
-      navigate('/');
+      // Rediriger vers la page d'accueil ou la page de l’article après connexion
+      navigate(destination, {replace: true});
     } catch (err: any) {
       const errorCode = err?.response?.data?.error_code;
       const errorMessage = err?.response?.data?.message;

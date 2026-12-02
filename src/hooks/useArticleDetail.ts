@@ -7,33 +7,56 @@ interface UseArticleDetailReturn {
     error: string | null;
 }
 
+interface ArticleDetailResult {
+    slug: string;
+    isAuthenticated: boolean;
+    article: Article | null;
+    error: string | null;
+}
+
 /**
  * Hook pour récupérer le détail d'un article par son id
  *
  * @returns {UseArticleDetailReturn} - État et fonctions pour gérer le détail de l'article
  */
-export function useArticleDetail(slug: string): UseArticleDetailReturn {
-    const [article, setArticle] = useState<Article | null>(null);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
+export function useArticleDetail(slug: string, isAuthenticated: boolean): UseArticleDetailReturn {
+    const [result, setResult] = useState<ArticleDetailResult | null>(null);
 
     useEffect(() => {
         if (!slug) return;
         let cancelled = false;
 
-        getArticle(slug)
+        getArticle(slug, isAuthenticated)
             .then((data) => {
-                if (!cancelled) setArticle(data);
+                if (cancelled) return;
+                setResult({
+                    slug,
+                    isAuthenticated,
+                    article: data,
+                    error: null,
+                });
             })
             .catch((err) => {
-                if (!cancelled) setError(err.message);
-            })
-            .finally(() => {
-                if (!cancelled) setIsLoading(false);
+                if (cancelled) return;
+
+                setResult({
+                    slug,
+                    isAuthenticated,
+                    article: null,
+                    error: err.message,
+                });
             });
 
         return () => { cancelled = true; };
-    }, [slug]);
+    }, [slug, isAuthenticated]);
 
-    return { article, isLoading, error };
+    const hasCurrentResult =
+        result?.slug === slug &&
+        result.isAuthenticated === isAuthenticated;
+
+    return {
+        article: hasCurrentResult ? result.article : null,
+        error: hasCurrentResult ? result.error : null,
+        isLoading: Boolean(slug) && !hasCurrentResult,
+    };
 }

@@ -4,8 +4,9 @@ import ConfirmModal from "../components/ui/ConfirmModal.tsx";
 import {Link} from "react-router-dom";
 import {useUserArticles} from "../hooks/useUserArticles.ts";
 import {useUserProfile} from "../hooks/useUserProfile.ts";
+import {useUserFavorites} from "../hooks/useUserFavorites.ts";
 
-type DashboardTab = 'articles' | 'informations';
+type DashboardTab = 'articles' | 'favorites' | 'informations';
 
 function Dashboard()
     {
@@ -41,6 +42,12 @@ function Dashboard()
             updatingPassword,
             passwordMessage,
         } = useUserProfile(state.user, dispatch);
+
+        const {
+            favorites,
+            loadingFavorites,
+            favoritesError,
+        } = useUserFavorites();
 
 
 
@@ -95,6 +102,9 @@ function Dashboard()
                     <button className={tabClass('articles')} onClick={() => setActiveTab('articles')}>
                         Mes articles
                     </button>
+                    <button className={tabClass('favorites')} onClick={() => setActiveTab('favorites')}>
+                        Mes favoris
+                    </button>
                     <button className={tabClass('informations')} onClick={() => setActiveTab('informations')}>
                         Informations
                     </button>
@@ -144,6 +154,59 @@ function Dashboard()
                                     })}
                                 </p>
                                 <p className="text-gray-300 line-clamp-2">{article.content}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* ===== ONGLET FAVORIS ===== */}
+                {activeTab === 'favorites' && (
+                    <div className="max-w-4xl mx-auto flex flex-col gap-4">
+                        {favoritesError && (
+                            <p className="text-red-400 text-center">{favoritesError}</p>
+                        )}
+
+                        {loadingFavorites && (
+                            <p className="text-white text-center">
+                            Chargement de vos favoris...
+                            </p>
+                            )}
+
+                        {!loadingFavorites && !favoritesError && favorites.length === 0 && (
+                            <p className="text-white text-center">
+                            Vous n'avez aucun favori pour le moment.
+                            </p>
+                            )}
+
+                        {!loadingFavorites && !favoritesError && favorites.map((favorite) => (
+                            <div
+                                key={favorite.slug}
+                                className="bg-white/10 border border-white/10 rounded-xl p-6 hover:border-purple-light/50 transition"
+                            >
+                                <h3 className="text-xl font-semibold text-white mb-2">
+                                    <Link
+                                        to={`/blog/${favorite.slug}`}
+                                        className="hover:text-purple-light transition"
+                                    >
+                                        {favorite.title}
+                                    </Link>
+                                </h3>
+
+                                <p className="text-gray-400 text-sm mb-2">
+                                    Par {favorite.author.first_name} {favorite.author.last_name}
+                                </p>
+
+                                <p className="text-gray-400 text-sm mb-2">
+                                    {new Date(favorite.created_at).toLocaleDateString('fr-FR', {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric',
+                                    })}
+                                </p>
+
+                                <p className="text-gray-300 line-clamp-2">
+                                    {favorite.content}
+                                </p>
                             </div>
                         ))}
                     </div>

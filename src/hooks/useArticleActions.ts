@@ -1,5 +1,5 @@
 import { useEffect, useState, FormEvent } from 'react';
-import { deleteArticle, updateArticle, Article } from '../services/blogService';
+import { deleteArticle, updateArticle, addArticleFavorite, removeArticleFavorite, Article } from '../services/blogService';
 import { useAuth } from '../context/AuthContext';
 
 interface UseArticleActionsProps {
@@ -32,6 +32,11 @@ interface UseArticleActionsReturn {
     // Article courant (mis à jour après édition)
     displayArticle: Article | null;
     canManageArticle: boolean;
+
+    // Favoris
+    isUpdatingFavorite: boolean;
+    favoriteError: string | null;
+    handleToggleFavorite: () => Promise<void>;
 }
 
 /**
@@ -55,6 +60,10 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
     const [editError, setEditError] = useState<string | null>(null);
     const [editErrors, setEditErrors] = useState<Record<string, string>>({});
     const [currentArticle, setCurrentArticle] = useState<Article | null>(article);
+
+    // États favoris
+    const [isUpdatingFavorite, setIsUpdatingFavorite] = useState<boolean>(false);
+    const [favoriteError, setFavoriteError] = useState<string | null>(null);
 
     useEffect(() => {
         setCurrentArticle(article);
@@ -125,6 +134,27 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         }
     };
 
+    const handleToggleFavorite = async (): Promise<void> =>
+    {
+        if (displayArticle === null || !user?.is_active || isUpdatingFavorite || slug ==='') return;
+        const favoriteAction =
+            displayArticle.is_favorite ? removeArticleFavorite : addArticleFavorite;
+        setIsUpdatingFavorite(true);
+        setFavoriteError(null);
+        try {
+            const favoriteResponse = await favoriteAction(slug);
+            setCurrentArticle({
+                ...displayArticle,
+                is_favorite: favoriteResponse.is_favorite,
+                favorites_count: favoriteResponse.favorites_count,
+            });
+        } catch {
+            setFavoriteError('Une erreur est survenue lors de la mise à jour des favoris');
+        } finally {
+            setIsUpdatingFavorite(false);
+        }
+    }
+
     return {
         isDeleting,
         deleteError,
@@ -145,5 +175,8 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         handleEditSave,
         displayArticle,
         canManageArticle,
+        isUpdatingFavorite,
+        favoriteError,
+        handleToggleFavorite,
     };
 }
