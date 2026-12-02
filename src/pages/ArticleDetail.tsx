@@ -1,8 +1,10 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useArticleDetail } from '../hooks/useArticleDetail';
 import { useArticleActions } from '../hooks/useArticleActions';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import ArticleForm from '../components/ui/ArticleForm';
+import { useAuth } from '../context/AuthContext';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
 
 /**
  * Page détail d'un article (publique)
@@ -10,7 +12,9 @@ import ArticleForm from '../components/ui/ArticleForm';
  */
 function ArticleDetail() {
     const { slug } = useParams<{ slug: string }>();
-    const { article, isLoading, error } = useArticleDetail(slug ?? '');
+    const { state } = useAuth();
+    const isAuthenticated = Boolean(state.user?.is_active);
+    const { article, isLoading, error } = useArticleDetail(slug ?? '', isAuthenticated,);
 
     const {
         isDeleting,
@@ -32,7 +36,12 @@ function ArticleDetail() {
         handleEditSave,
         displayArticle,
         canManageArticle,
+        isUpdatingFavorite,
+        favoriteError,
+        handleToggleFavorite,
     } = useArticleActions({ slug: slug ?? '', article });
+
+    const location = useLocation();
 
     return (
         <>
@@ -95,20 +104,83 @@ function ArticleDetail() {
                     ) : (
                         /* ===== MODE LECTURE ===== */
                         <>
-                            {/* En-tête : titre + boutons auteur */}
-                            <div className="flex justify-between items-start mb-4 gap-4">
-                                <h1 className="text-white font-extrabold text-3xl lg:text-5xl">
+                            {/* Titre et actions de l’article */}
+                            <div className="mb-6 flex flex-col gap-3">
+                                <h1 className="wrap-break-word text-white font-extrabold text-3xl lg:text-5xl">
                                     {displayArticle.title}
                                 </h1>
-                                {canManageArticle && (
-                                    <div className="flex items-center gap-4 shrink-0">
+
+                                {/* Ligne favoris */}
+                                <div className="flex items-center gap-3">
+                                    {isAuthenticated ? (
                                         <button
+                                            type="button"
+                                            onClick={handleToggleFavorite}
+                                            disabled={isUpdatingFavorite}
+                                            aria-pressed={displayArticle.is_favorite}
+                                            aria-label={
+                                                isUpdatingFavorite
+                                                    ? 'Mise à jour des favoris'
+                                                    : displayArticle.is_favorite
+                                                        ? `Retirer des favoris (${displayArticle.favorites_count})`
+                                                        : `Ajouter aux favoris (${displayArticle.favorites_count})`
+                                            }
+                                            title={
+                                                displayArticle.is_favorite
+                                                    ? 'Retirer des favoris'
+                                                    : 'Ajouter aux favoris'
+                                            }
+                                            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition
+                    disabled:cursor-not-allowed disabled:opacity-50
+                    ${
+                                                displayArticle.is_favorite
+                                                    ? 'border-rose-400/40 bg-rose-400/10 text-rose-300 hover:bg-rose-400/20'
+                                                    : 'border-purple-light text-purple-light hover:bg-purple-light hover:text-blue-gray-900'
+                                            }`}
+                                        >
+                                            {isUpdatingFavorite ? (
+                                                <span aria-hidden="true">…</span>
+                                            ) : displayArticle.is_favorite ? (
+                                                <FaHeart aria-hidden="true" />
+                                            ) : (
+                                                <FaRegHeart aria-hidden="true" />
+                                            )}
+
+                                            <span
+                                                aria-hidden="true"
+                                                className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white/10 px-1 text-xs"
+                                            >
+                    {displayArticle.favorites_count}
+                </span>
+                                        </button>
+                                    ) : (
+                                        !state.isLoading && (
+                                            <Link
+                                                to="/login"
+                                                state={{
+                                                    returnTo: `${location.pathname}${location.search}`
+                                                }}
+                                                className="text-sm text-purple-light underline underline-offset-4 transition hover:text-white"
+                                            >
+                                                Connectez-vous pour ajouter aux favoris
+                                            </Link>
+                                        )
+                                    )}
+                                </div>
+
+                                {/* Ligne Modifier / Supprimer */}
+                                {canManageArticle && (
+                                    <div className="flex items-center gap-4">
+                                        <button
+                                            type="button"
                                             onClick={handleEditStart}
                                             className="text-purple-light hover:text-white text-sm font-medium transition"
                                         >
                                             Modifier
                                         </button>
+
                                         <button
+                                            type="button"
                                             onClick={() => setIsModalOpen(true)}
                                             disabled={isDeleting}
                                             className="text-red-400 hover:text-red-300 text-sm font-medium transition disabled:opacity-50"
@@ -116,6 +188,12 @@ function ArticleDetail() {
                                             {isDeleting ? 'Suppression...' : 'Supprimer'}
                                         </button>
                                     </div>
+                                )}
+
+                                {favoriteError && (
+                                    <p role="alert" className="text-sm text-red-400">
+                                        {favoriteError}
+                                    </p>
                                 )}
                             </div>
 

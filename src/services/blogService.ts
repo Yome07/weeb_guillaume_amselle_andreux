@@ -27,14 +27,23 @@ export interface ArticleUpdatePayload {
     content: string;
 }
 
+export interface FavoriteActionResponse {
+    message: string;
+    is_favorite: boolean;
+    favorites_count: number;
+}
+
 // Lecture publique — pas besoin de token
 export async function getArticles(): Promise<Article[]> {
     const response = await publicApi.get<Article[]>('/articles/');
     return response.data;
 }
 
-export async function getArticle(slug: string): Promise<Article> {
-    const response = await publicApi.get<Article>(`/articles/${slug}/`);
+export async function getArticle(slug: string, isAuthenticated: boolean): Promise<Article> {
+    const url = `/articles/${slug}/`;
+    const response = isAuthenticated
+        ? await api.get<Article>(url)
+        : await publicApi.get<Article>(url);
     return response.data;
 }
 
@@ -57,5 +66,20 @@ export async function deleteArticle(slug: string): Promise<void> {
 
 export async function getMyArticles(): Promise<Article[]> {
     const response = await api.get<Article[]>('/users/me/articles/');
+    return response.data;
+}
+
+export async function addArticleFavorite(slug: string): Promise<FavoriteActionResponse> {
+    const response = await api.post<FavoriteActionResponse>(`/articles/${slug}/favorite/`);
+    return response.data;
+}
+
+export async function removeArticleFavorite(slug: string): Promise<FavoriteActionResponse> {
+    const response = await api.delete<FavoriteActionResponse>(`/articles/${slug}/favorite/`);
+    return response.data;
+}
+
+export async function getMyFavorites(): Promise<Article[]> {
+    const response = await api.get<Article[]>('/users/me/favorites/');
     return response.data;
 }
