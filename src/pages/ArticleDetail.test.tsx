@@ -13,6 +13,7 @@ import {
 } from 'react-router-dom';
 
 import type { Article } from '../services/blogService';
+import { LanguageProvider } from '../context/LanguageContext';
 import ArticleDetail from './ArticleDetail';
 
 const mocks = vi.hoisted(() => ({
@@ -68,12 +69,14 @@ const article: Article = {
 function renderArticleDetail() {
     return render(
         <MemoryRouter initialEntries={['/blog/article-favori-test']}>
-            <Routes>
-                <Route
-                    path="/blog/:slug"
-                    element={<ArticleDetail />}
-                />
-            </Routes>
+            <LanguageProvider>
+                <Routes>
+                    <Route
+                        path="/blog/:slug"
+                        element={<ArticleDetail />}
+                    />
+                </Routes>
+            </LanguageProvider>
         </MemoryRouter>,
     );
 }

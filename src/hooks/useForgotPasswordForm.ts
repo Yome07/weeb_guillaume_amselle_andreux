@@ -1,5 +1,6 @@
 import { useState, FormEvent } from 'react';
 import { requestPasswordReset } from '../services/authService';
+import type { Translations } from '../context/LanguageContext';
 
 interface UseForgotPasswordFormReturn {
     email: string;
@@ -7,7 +8,7 @@ interface UseForgotPasswordFormReturn {
     successMessage: string | null;
     apiError: string | null;
     setEmail: (value: string) => void;
-    handleSubmit: (e: FormEvent<HTMLFormElement>, t: any) => Promise<void>;
+    handleSubmit: (e: FormEvent<HTMLFormElement>, t: Translations) => Promise<void>;
 }
 
 /**
@@ -20,13 +21,13 @@ export function useForgotPasswordForm(): UseForgotPasswordFormReturn {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [apiError, setApiError] = useState<string | null>(null);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>, t: any): Promise<void> => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>, t: Translations): Promise<void> => {
         e.preventDefault();
         setApiError(null);
         setSuccessMessage(null);
 
         if (!email.trim()) {
-            setApiError(t.forgotPassword.validation?.emailRequired ?? 'L\'email est requis.');
+            setApiError(t.forgotPassword.validation.emailRequired);
             return;
         }
 
@@ -34,14 +35,12 @@ export function useForgotPasswordForm(): UseForgotPasswordFormReturn {
         try {
             await requestPasswordReset(email);
             setSuccessMessage(
-                t.forgotPassword.successMessage ??
-                'Si un compte est associé à cet email, vous recevrez un lien de réinitialisation.'
+                t.forgotPassword.successMessage
             );
             setEmail('');
         } catch {
             setApiError(
-                t.forgotPassword.errors?.default ??
-                'Une erreur est survenue. Veuillez réessayer.'
+                t.forgotPassword.errors.default
             );
         } finally {
             setIsLoading(false);

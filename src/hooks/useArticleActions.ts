@@ -1,10 +1,12 @@
 import { useEffect, useState, FormEvent } from 'react';
 import { deleteArticle, updateArticle, addArticleFavorite, removeArticleFavorite, Article } from '../services/blogService';
 import { useAuth } from '../context/AuthContext';
+import type { Translations } from '../context/LanguageContext';
 
 interface UseArticleActionsProps {
     slug: string;
     article: Article | null;
+    t: Translations;
 }
 
 interface UseArticleActionsReturn {
@@ -43,7 +45,7 @@ interface UseArticleActionsReturn {
  * Hook pour gérer les actions sur un article (édition et suppression)
  * Utilisé dans ArticleDetail
  */
-export function useArticleActions({ slug, article }: UseArticleActionsProps): UseArticleActionsReturn {
+export function useArticleActions({ slug, article, t }: UseArticleActionsProps): UseArticleActionsReturn {
     const { state } = useAuth();
 
     // États suppression
@@ -84,7 +86,7 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         if (!displayArticle) return;
         setEditTitle(displayArticle.title);
         setEditContent(displayArticle.content);
-        setEditError(null);
+            setEditError(null);
         setEditErrors({});
         setIsEditing(true);
     };
@@ -95,8 +97,8 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         if (!slug) return;
 
         const newErrors: Record<string, string> = {};
-        if (!editTitle.trim()) newErrors.title = 'Le titre est requis.';
-        if (!editContent.trim()) newErrors.content = 'Le contenu est requis.';
+        if (!editTitle.trim()) newErrors.title = t.articleForm.titleRequired;
+        if (!editContent.trim()) newErrors.content = t.articleForm.contentRequired;
 
         if (Object.keys(newErrors).length > 0) {
             setEditErrors(newErrors);
@@ -113,7 +115,7 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
             setCurrentArticle(updated);
             setIsEditing(false);
         } catch {
-            setEditError('Une erreur est survenue lors de la sauvegarde.');
+            setEditError(t.articleDetail.saveError);
         } finally {
             setIsSaving(false);
         }
@@ -128,7 +130,7 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
             await deleteArticle(slug);
             setSuccessMessage('L\'article a été supprimé avec succès.');
         } catch {
-            setDeleteError('Une erreur est survenue lors de la suppression.');
+            setDeleteError(t.articleDetail.deleteError);
         } finally {
             setIsDeleting(false);
         }
@@ -149,7 +151,7 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
                 favorites_count: favoriteResponse.favorites_count,
             });
         } catch {
-            setFavoriteError('Une erreur est survenue lors de la mise à jour des favoris');
+            setFavoriteError(t.articleDetail.favoriteError);
         } finally {
             setIsUpdatingFavorite(false);
         }

@@ -175,7 +175,7 @@ function Register() {
 
           {/* Bouton d'envoi */}
           <Button type="submit" className="w-full mt-4" disabled={isLoading}>
-            {isLoading ? 'Inscription...' : t.register.form.submit}
+            {isLoading ? t.register.loading : t.register.form.submit}
           </Button>
         </form>
 

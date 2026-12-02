@@ -85,9 +85,7 @@ describe('useUserArticles', () => {
         });
 
         expect(result.current.articles).toEqual([]);
-        expect(result.current.articlesError).toBe(
-            'Erreur lors du chargement des articles',
-        );
+        expect(result.current.articlesError).toBe('load');
     });
 
     it('retire localement un article après sa suppression', async () => {
@@ -110,9 +108,7 @@ describe('useUserArticles', () => {
 
         expect(mockDeleteArticle).toHaveBeenCalledWith(article.slug);
         expect(result.current.articles).toEqual([]);
-        expect(result.current.articleActionMessage).toBe(
-            'Article supprimé avec succès.',
-        );
+        expect(result.current.articleActionMessage).toBe('deleted');
         expect(result.current.articleToDelete).toBeNull();
     });
 });

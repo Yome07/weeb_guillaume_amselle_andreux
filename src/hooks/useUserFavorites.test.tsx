@@ -59,7 +59,7 @@ describe('useUserFavorites', () => {
 
         expect(mockGetMyFavorites).toHaveBeenCalledTimes(1);
         expect(result.current.favorites).toEqual([favorite]);
-        expect(result.current.favoritesError).toBeNull();
+        expect(result.current.favoritesError).toBe(false);
     });
 
     it('expose une erreur si le chargement échoue', async () => {
@@ -73,8 +73,6 @@ describe('useUserFavorites', () => {
         });
 
         expect(result.current.favorites).toEqual([]);
-        expect(result.current.favoritesError).toBe(
-            'Erreur lors du chargement des favoris',
-        );
+        expect(result.current.favoritesError).toBe(true);
     });
 });

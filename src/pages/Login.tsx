@@ -3,6 +3,7 @@ import Button from '../components/ui/Button';
 import { useLanguage } from '../context/LanguageContext';
 import { Link } from 'react-router-dom';
 import { useLoginForm } from '../hooks/useLoginForm';
+import type { FormEvent } from 'react';
 
 
 /**
@@ -20,8 +21,9 @@ function Login() {
     isLoading,
     setEmail,
     setPassword,
-    handleSubmit,
+    handleSubmit: submitForm,
   } = useLoginForm();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => submitForm(event, t);
 
   return (
     <>
@@ -61,7 +63,7 @@ function Login() {
 
           {/* Bouton de soumission */}
           <Button type="submit" className="w-3/5 mx-auto" disabled={isLoading}>
-            {isLoading ? 'Connexion...' : t.login.form.submit}
+            {isLoading ? t.login.loading : t.login.form.submit}
           </Button>
         </form>
 

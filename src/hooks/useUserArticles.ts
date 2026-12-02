@@ -4,10 +4,10 @@ import { Article, getMyArticles, deleteArticle } from '../services/blogService';
 interface UseUserArticlesReturn {
     articles: Article[];
     loadingArticles: boolean;
-    articlesError: string | null;
+    articlesError: 'load' | 'delete' | null;
     deletingSlug: string | null;
     articleToDelete: string | null;
-    articleActionMessage: string | null;
+    articleActionMessage: 'deleted' | null;
     setArticleToDelete: (slug: string | null) => void;
     handleDeleteArticle: () => Promise<void>;
 }
@@ -15,8 +15,8 @@ interface UseUserArticlesReturn {
 export function useUserArticles(): UseUserArticlesReturn {
     const [articles, setArticles] = useState<Article[]>([]);
     const [loadingArticles, setLoadingArticles] = useState(true);
-    const [articlesError, setArticlesError] = useState<string | null>(null);
-    const [articleActionMessage, setArticleActionMessage] = useState<string | null>(null);
+    const [articlesError, setArticlesError] = useState<'load' | 'delete' | null>(null);
+    const [articleActionMessage, setArticleActionMessage] = useState<'deleted' | null>(null);
     const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
     const [articleToDelete, setArticleToDelete] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export function useUserArticles(): UseUserArticlesReturn {
                 setArticles(userArticles);
             })
             .catch((error) => {
-                setArticlesError('Erreur lors du chargement des articles');
+                setArticlesError('load');
                 console.error(error);
             })
             .finally(() => {
@@ -47,10 +47,10 @@ export function useUserArticles(): UseUserArticlesReturn {
         try {
             await deleteArticle(articleToDelete);
             setArticles(articles.filter((a) => a.slug !== articleToDelete));
-            setArticleActionMessage('Article supprimé avec succès.');
+            setArticleActionMessage('deleted');
             setArticleToDelete(null);
         } catch (error) {
-            setArticlesError('Erreur lors de la suppression de l\'article');
+            setArticlesError('delete');
             console.error(error);
         } finally {
             setDeletingSlug(null);

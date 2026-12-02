@@ -20,6 +20,7 @@ import {
 } from 'vitest';
 
 import api, { publicApi } from '../services/api';
+import { LanguageProvider } from '../context/LanguageContext';
 import ArticleCreate from './ArticleCreate';
 
 const OLD_TOKEN = 'expired-access-token';
@@ -129,13 +130,15 @@ describe('création d’article après renouvellement du token', () => {
 
         render(
             <MemoryRouter initialEntries={['/blog/new']}>
-                <Routes>
-                    <Route path="/blog/new" element={<ArticleCreate />} />
-                    <Route
-                        path="/blog/:slug"
-                        element={<CreatedArticlePage />}
-                    />
-                </Routes>
+                <LanguageProvider>
+                    <Routes>
+                        <Route path="/blog/new" element={<ArticleCreate />} />
+                        <Route
+                            path="/blog/:slug"
+                            element={<CreatedArticlePage />}
+                        />
+                    </Routes>
+                </LanguageProvider>
             </MemoryRouter>,
         );
 

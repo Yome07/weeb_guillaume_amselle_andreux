@@ -5,12 +5,14 @@ import {Link} from "react-router-dom";
 import {useUserArticles} from "../hooks/useUserArticles.ts";
 import {useUserProfile} from "../hooks/useUserProfile.ts";
 import {useUserFavorites} from "../hooks/useUserFavorites.ts";
+import { useLanguage } from "../context/LanguageContext.tsx";
 
 type DashboardTab = 'articles' | 'favorites' | 'informations';
 
 function Dashboard()
     {
         const { state, dispatch } = useAuth();
+        const { t, language } = useLanguage();
         const [activeTab, setActiveTab] = useState<DashboardTab>('articles');
 
         const {
@@ -41,7 +43,7 @@ function Dashboard()
             setConfirmPassword,
             updatingPassword,
             passwordMessage,
-        } = useUserProfile(state.user, dispatch);
+        } = useUserProfile(state.user, dispatch, t.dashboard);
 
         const {
             favorites,
@@ -63,10 +65,10 @@ function Dashboard()
                 {/* Modale confirmation suppression article */}
                 <ConfirmModal
                     isOpen={!!articleToDelete}
-                    title="Supprimer l'article"
-                    message="Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible."
-                    confirmLabel="Supprimer"
-                    cancelLabel="Annuler"
+                    title={t.dashboard.deleteTitle}
+                    message={t.dashboard.deleteConfirm}
+                    confirmLabel={t.dashboard.delete}
+                    cancelLabel={t.common.cancel}
                     onConfirm={handleDeleteArticle}
                     onCancel={() => setArticleToDelete(null)}
                 />
@@ -74,10 +76,10 @@ function Dashboard()
                 {/* En-tête */}
                 <div className="text-center mb-8 lg:mb-12 max-w-4xl mx-auto">
                     <h1 className="text-white font-extrabold text-4xl mb-6 lg:text-6xl">
-                        Mon compte
+                        {t.dashboard.title}
                     </h1>
                     <p className="text-white lg:text-lg">
-                        Bienvenue {state.user?.first_name} — gérez vos articles et vos informations.
+                        {t.dashboard.welcome} {state.user?.first_name} — {t.dashboard.description}
                     </p>
                 </div>
 
@@ -100,13 +102,13 @@ function Dashboard()
                 {/* Onglets */}
                 <div className="max-w-4xl mx-auto flex gap-4 mb-8">
                     <button className={tabClass('articles')} onClick={() => setActiveTab('articles')}>
-                        Mes articles
+                        {t.dashboard.articlesTab}
                     </button>
                     <button className={tabClass('favorites')} onClick={() => setActiveTab('favorites')}>
-                        Mes favoris
+                        {t.dashboard.favoritesTab}
                     </button>
                     <button className={tabClass('informations')} onClick={() => setActiveTab('informations')}>
-                        Informations
+                        {t.dashboard.informationTab}
                     </button>
                 </div>
 
@@ -114,16 +116,16 @@ function Dashboard()
                 {activeTab === 'articles' && (
                     <div className="max-w-4xl mx-auto flex flex-col gap-4">
                         {articleActionMessage && (
-                            <p className="text-green-400 text-sm text-center">{articleActionMessage}</p>
+                            <p className="text-green-400 text-sm text-center">{t.dashboard.deleteSuccess}</p>
                         )}
                         {articlesError && (
-                            <p className="text-red-400 text-center">{articlesError}</p>
+                            <p className="text-red-400 text-center">{articlesError === 'load' ? t.dashboard.articlesError : t.dashboard.deleteError}</p>
                         )}
                         {loadingArticles && (
-                            <p className="text-white text-center">Chargement de vos articles...</p>
+                            <p className="text-white text-center">{t.dashboard.loadingArticles}</p>
                         )}
-                        {!loadingArticles && articles.length === 0 && (
-                            <p className="text-white text-center">Vous n'avez aucun article. <Link to="/blog/new" className="text-purple-light hover:text-white">Créer un article</Link></p>
+                        {!loadingArticles && !articlesError && articles.length === 0 && (
+                            <p className="text-white text-center">{t.dashboard.emptyArticles} <Link to="/blog/new" className="text-purple-light hover:text-white">{t.dashboard.createArticle}</Link></p>
                         )}
                         {articles.map((article) => (
                             <div
@@ -137,19 +139,19 @@ function Dashboard()
                                             to={`/blog/${article.slug}`}
                                             className="text-purple-light hover:text-white text-sm transition"
                                         >
-                                            Voir
+                                            {t.dashboard.view}
                                         </Link>
                                         <button
                                             onClick={() => setArticleToDelete(article.slug)}
                                             disabled={deletingSlug === article.slug}
                                             className="text-red-400 hover:text-red-300 text-sm transition disabled:opacity-50"
                                         >
-                                            {deletingSlug === article.slug ? 'Suppression...' : 'Supprimer'}
+                                            {deletingSlug === article.slug ? t.common.deleting : t.dashboard.delete}
                                         </button>
                                     </div>
                                 </div>
                                 <p className="text-gray-400 text-sm mb-2">
-                                    {new Date(article.created_at).toLocaleDateString('fr-FR', {
+                                    {new Date(article.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-GB', {
                                         year: 'numeric', month: 'long', day: 'numeric',
                                     })}
                                 </p>
@@ -163,18 +165,18 @@ function Dashboard()
                 {activeTab === 'favorites' && (
                     <div className="max-w-4xl mx-auto flex flex-col gap-4">
                         {favoritesError && (
-                            <p className="text-red-400 text-center">{favoritesError}</p>
+                            <p className="text-red-400 text-center">{t.dashboard.favoritesError}</p>
                         )}
 
                         {loadingFavorites && (
                             <p className="text-white text-center">
-                            Chargement de vos favoris...
+                            {t.dashboard.loadingFavorites}
                             </p>
                             )}
 
                         {!loadingFavorites && !favoritesError && favorites.length === 0 && (
                             <p className="text-white text-center">
-                            Vous n'avez aucun favori pour le moment.
+                            {t.dashboard.emptyFavorites}
                             </p>
                             )}
 
@@ -193,11 +195,11 @@ function Dashboard()
                                 </h3>
 
                                 <p className="text-gray-400 text-sm mb-2">
-                                    Par {favorite.author.first_name} {favorite.author.last_name}
+                                    {t.common.by} {favorite.author.first_name} {favorite.author.last_name}
                                 </p>
 
                                 <p className="text-gray-400 text-sm mb-2">
-                                    {new Date(favorite.created_at).toLocaleDateString('fr-FR', {
+                                    {new Date(favorite.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-GB', {
                                         year: 'numeric',
                                         month: 'long',
                                         day: 'numeric',
@@ -224,14 +226,14 @@ function Dashboard()
 
                         {/* Section Profil */}
                         <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark">
-                            <h2 className="text-white font-bold text-lg mb-4">Mes informations</h2>
+                            <h2 className="text-white font-bold text-lg mb-4">{t.dashboard.profileTitle}</h2>
                             {loadingProfile ? (
-                                <p className="text-white">Chargement...</p>
+                                <p className="text-white">{t.common.loading}</p>
                             ) : (
                                 <form onSubmit={handleUpdateProfile} className="space-y-4">
                                     <div className="grid md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-gray-400 text-sm mb-1">Prénom</label>
+                                            <label className="block text-gray-400 text-sm mb-1">{t.dashboard.firstName}</label>
                                             <input
                                                 type="text"
                                                 value={profile.firstname}
@@ -242,7 +244,7 @@ function Dashboard()
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-gray-400 text-sm mb-1">Nom</label>
+                                            <label className="block text-gray-400 text-sm mb-1">{t.dashboard.lastName}</label>
                                             <input
                                                 type="text"
                                                 value={profile.lastname}
@@ -254,7 +256,7 @@ function Dashboard()
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-gray-400 text-sm mb-1">Email</label>
+                                        <label className="block text-gray-400 text-sm mb-1">{t.dashboard.email}</label>
                                         <input
                                             type="email"
                                             value={profile.email}
@@ -267,7 +269,7 @@ function Dashboard()
                                         disabled={updatingProfile}
                                         className="px-6 py-2 rounded-xl text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition disabled:opacity-50"
                                     >
-                                        {updatingProfile ? 'Mise à jour...' : 'Enregistrer les modifications'}
+                                        {updatingProfile ? t.dashboard.updating : t.dashboard.saveChanges}
                                     </button>
                                 </form>
                             )}
@@ -275,17 +277,17 @@ function Dashboard()
 
                         {/* Section Mot de passe */}
                         <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark">
-                            <h2 className="text-white font-bold text-lg mb-4">Changer mon mot de passe</h2>
+                            <h2 className="text-white font-bold text-lg mb-4">{t.dashboard.changingPassword}</h2>
                             {passwordMessage && (
                                 <p className={`text-sm text-center mb-4 ${
-                                    passwordMessage.includes('succès') ? 'text-green-400' : 'text-red-400'
+                                    passwordMessage === t.dashboard.passwordSuccess ? 'text-green-400' : 'text-red-400'
                                 }`}>
                                     {passwordMessage}
                                 </p>
                             )}
                             <form onSubmit={handleChangePassword} className="space-y-4">
                                 <div>
-                                    <label className="block text-gray-400 text-sm mb-1">Mot de passe actuel</label>
+                                    <label className="block text-gray-400 text-sm mb-1">{t.dashboard.currentPassword}</label>
                                     <input
                                         type="password"
                                         value={oldPassword}
@@ -294,7 +296,7 @@ function Dashboard()
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-gray-400 text-sm mb-1">Nouveau mot de passe</label>
+                                    <label className="block text-gray-400 text-sm mb-1">{t.dashboard.newPassword}</label>
                                     <input
                                         type="password"
                                         value={newPassword}
@@ -303,7 +305,7 @@ function Dashboard()
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-gray-400 text-sm mb-1">Confirmer le mot de passe</label>
+                                    <label className="block text-gray-400 text-sm mb-1">{t.dashboard.confirmPassword}</label>
                                     <input
                                         type="password"
                                         value={confirmPassword}
@@ -316,7 +318,7 @@ function Dashboard()
                                     disabled={updatingPassword}
                                     className="px-6 py-2 rounded-xl text-sm font-medium bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50"
                                 >
-                                    {updatingPassword ? 'Changement...' : 'Changer le mot de passe'}
+                                    {updatingPassword ? t.dashboard.changing : t.dashboard.changePassword}
                                 </button>
                             </form>
                         </div>

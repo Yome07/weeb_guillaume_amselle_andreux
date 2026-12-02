@@ -52,6 +52,13 @@ interface Translations {
       confirmPasswordRequired: string;
       passwordMismatch: string;
     };
+      errors: {
+        emailAlreadyExists: string;
+        passwordMismatch: string;
+        weakPassword: string;
+        default: string;
+      };
+      loading: string;
   };
 }
 
@@ -183,9 +190,9 @@ export function useRegisterForm(): UseRegisterFormReturn {
           : undefined;
 
         const codeMessages: Record<string, string> = {
-          EMAIL_ALREADY_EXISTS: 'Cet email existe déjà.',
-          PASSWORD_MISMATCH: 'Les mots de passe ne correspondent pas.',
-          WEAK_PASSWORD: 'Le mot de passe ne respecte pas les règles de sécurité.',
+          EMAIL_ALREADY_EXISTS: t.register.errors.emailAlreadyExists,
+          PASSWORD_MISMATCH: t.register.errors.passwordMismatch,
+          WEAK_PASSWORD: t.register.errors.weakPassword,
         };
 
         const getFirstString = (value: unknown): string | undefined => {
@@ -207,10 +214,10 @@ export function useRegisterForm(): UseRegisterFormReturn {
             (errorCode ? codeMessages[errorCode]: undefined);
 
         setApiError(
-            backendMessage || "Une erreur est survenue lors de l’inscription."
+            backendMessage || t.register.errors.default
         );
       } else {
-        setApiError("Une erreur est survenue lors de l’inscription.")
+        setApiError(t.register.errors.default)
       }
     } finally {
       setIsLoading(false);
