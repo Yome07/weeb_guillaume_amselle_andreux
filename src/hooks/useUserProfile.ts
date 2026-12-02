@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import * as authService from '../services/authService';
 import type { AuthAction, AuthUser } from '../context/AuthContext';
+import type { Translations } from '../context/LanguageContext';
 
 interface UseUserProfileReturn {
     profile: { firstname: string; lastname: string; email: string };
@@ -24,7 +25,8 @@ interface UseUserProfileReturn {
 
 export function useUserProfile(
     user: AuthUser | null,
-    dispatch: Dispatch<AuthAction>
+    dispatch: Dispatch<AuthAction>,
+    t: Translations['dashboard'],
 ): UseUserProfileReturn {
     const [profile, setProfile] = useState({
         firstname: user?.first_name || '',
@@ -66,9 +68,9 @@ export function useUserProfile(
                 });
             }
 
-            setProfileActionMessage('Profil mis à jour avec succès.');
+            setProfileActionMessage(t.profileSuccess);
         } catch (error) {
-            setProfileError('Erreur lors de la mise à jour du profil');
+            setProfileError(t.profileError);
             console.error(error);
         } finally {
             setUpdatingProfile(false);
@@ -80,12 +82,12 @@ export function useUserProfile(
         setPasswordMessage(null);
 
         if (newPassword !== confirmPassword) {
-            setPasswordMessage('Les mots de passe ne correspondent pas.');
+            setPasswordMessage(t.passwordMismatch);
             return;
         }
 
         if (newPassword.length < 8) {
-            setPasswordMessage('Le mot de passe doit contenir au moins 8 caractères.');
+            setPasswordMessage(t.passwordMin);
             return;
         }
 
@@ -101,9 +103,9 @@ export function useUserProfile(
             setOldPassword('');
             setNewPassword('');
             setConfirmPassword('');
-            setPasswordMessage('Mot de passe changé avec succès.');
+            setPasswordMessage(t.passwordSuccess);
         } catch (error) {
-            setPasswordMessage('Erreur lors du changement de mot de passe');
+            setPasswordMessage(t.passwordError);
             console.error(error);
         } finally {
             setUpdatingPassword(false);

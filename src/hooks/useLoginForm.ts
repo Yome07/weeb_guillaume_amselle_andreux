@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { login } from '../services/authService';
 import {useAuth} from "../context/AuthContext";
+import type { Translations } from '../context/LanguageContext';
 
 interface UseLoginFormReturn {
   email: string;
@@ -10,7 +11,7 @@ interface UseLoginFormReturn {
   isLoading: boolean;
   setEmail: (value: string) => void;
   setPassword: (value: string) => void;
-  handleSubmit: (e: FormEvent<HTMLFormElement>) => void;
+  handleSubmit: (e: FormEvent<HTMLFormElement>, t: Translations) => void;
 }
 
 interface LoginNavigationState {
@@ -52,8 +53,9 @@ export function useLoginForm(): UseLoginFormReturn {
   /**
    * Gère l'envoi du formulaire
    * @param {FormEvent} e - événement d'envoi du formulaire
+   * @param t
    */
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>, t: Translations): Promise<void> => {
     e.preventDefault(); // Empêche le rechargement de la page
     setError(null);
     setIsLoading(true);
@@ -71,7 +73,7 @@ export function useLoginForm(): UseLoginFormReturn {
     } catch (err: any) {
       const errorCode = err?.response?.data?.error_code;
       const errorMessage = err?.response?.data?.message;
-      setError(errorMessage || (errorCode ? errorCode : 'Identifiants incorrects.'));
+      setError(errorMessage || (errorCode ? errorCode : t.login.errors.credentials));
     } finally {
       setIsLoading(false);
     }

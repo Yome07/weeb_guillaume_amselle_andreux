@@ -4,10 +4,10 @@ import { getArticles, deleteArticle, type Article } from '../services/blogServic
 interface UseAdminArticlesReturn {
     articles: Article[];
     loadingArticles: boolean;
-    articlesError: string | null;
+    articlesError: 'load' | null;
     deletingSlug: string | null;
     articleToDelete: string | null;
-    articleActionMessage: string | null;
+    articleActionMessage: 'deleted' | 'deleteError' | null;
     setArticleToDelete: (slug: string | null) => void;
     handleDeleteArticle: () => Promise<void>;
 }
@@ -19,17 +19,17 @@ interface UseAdminArticlesReturn {
 export function useAdminArticles(): UseAdminArticlesReturn {
     const [articles, setArticles] = useState<Article[]>([]);
     const [loadingArticles, setLoadingArticles] = useState<boolean>(true);
-    const [articlesError, setArticlesError] = useState<string | null>(null);
+    const [articlesError, setArticlesError] = useState<'load' | null>(null);
     const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
     const [articleToDelete, setArticleToDelete] = useState<string | null>(null);
-    const [articleActionMessage, setArticleActionMessage] = useState<string | null>(null);
+    const [articleActionMessage, setArticleActionMessage] = useState<'deleted' | 'deleteError' | null>(null);
 
     useEffect(() => {
         let cancelled = false;
 
         getArticles()
             .then((data) => { if (!cancelled) setArticles(data); })
-            .catch(() => { if (!cancelled) setArticlesError('Impossible de charger les articles.'); })
+            .catch(() => { if (!cancelled) setArticlesError('load'); })
             .finally(() => { if (!cancelled) setLoadingArticles(false); });
 
         return () => { cancelled = true; };
@@ -44,9 +44,9 @@ export function useAdminArticles(): UseAdminArticlesReturn {
         try {
             await deleteArticle(articleToDelete);
             setArticles((prev) => prev.filter((a) => a.slug !== articleToDelete));
-            setArticleActionMessage('Article supprimé avec succès.');
+            setArticleActionMessage('deleted');
         } catch {
-            setArticleActionMessage('Erreur lors de la suppression.');
+            setArticleActionMessage('deleteError');
         } finally {
             setDeletingSlug(null);
         }

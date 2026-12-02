@@ -1,6 +1,7 @@
 import {ReactNode} from "react";
 import {useAuth} from "./context/AuthContext.tsx";
 import {Navigate, useLocation} from "react-router-dom";
+import { useLanguage } from './context/LanguageContext';
 
 
 interface LoginNavigationState {
@@ -9,6 +10,7 @@ interface LoginNavigationState {
 
 function PublicOnlyRoute({ children }: { children: ReactNode }) {
     const { state } = useAuth();
+    const { t } = useLanguage();
 
     const location = useLocation();
 
@@ -23,7 +25,7 @@ function PublicOnlyRoute({ children }: { children: ReactNode }) {
             : '/';
 
     // Attend que la restauration de session soit terminée
-    if (state.isLoading) return <p role="status">Chargement…</p>;
+    if (state.isLoading) return <p role="status">{t.common.loading}</p>;
 
     // Un utilisateur connecté n’a pas beoin de s’inscrire ou de se connecter
     if (state.user?.is_active) {

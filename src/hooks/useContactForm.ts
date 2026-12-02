@@ -17,7 +17,7 @@ interface UseContactFormReturn {
   setEmail: (value: string) => void;
   setSubject: (value: string) => void;
   setMessage: (value: string) => void;
-  handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
+  handleSubmit: (e: FormEvent<HTMLFormElement>, networkError: string) => Promise<void>;
 }
 
 /**
@@ -42,8 +42,9 @@ export function useContactForm(): UseContactFormReturn {
   /**
    * Gère la soumission du formulaire
    * @param {FormEvent} e - L'événement de soumission du formulaire
+   * @param networkError
    */
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>, networkError: string): Promise<void> => {
     e.preventDefault();
     setIsLoading(true);
     setErrors({});
@@ -72,10 +73,10 @@ export function useContactForm(): UseContactFormReturn {
         setErrors(axiosError.response.data);
       } else if (axiosError.request) {
         // Erreur réseau - pas de réponse du serveur
-        setErrors({ global: 'Erreur réseau' });
+        setErrors({ global: networkError });
       } else {
         // Erreur de configuration/autre
-        setErrors({ global: 'Erreur réseau' });
+        setErrors({ global: networkError });
       }
     } finally {
       setIsLoading(false);

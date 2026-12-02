@@ -29,7 +29,7 @@ function ForgotPassword() {
             {/* Titre */}
             <div className="text-center mb-8 lg:mb-12 max-w-4xl mx-auto">
                 <h1 className="text-white font-extrabold text-4xl mb-6 lg:text-6xl">
-                    {t.forgotPassword.title}
+            {t.forgotPassword.title}
                 </h1>
                 <p className="text-white lg:text-lg">
                     {t.forgotPassword.description}
@@ -43,7 +43,7 @@ function ForgotPassword() {
                     <div className="text-center">
                         <p className="text-green-400 text-lg font-medium mb-6">✓ {successMessage}</p>
                         <Link to="/login" className="text-purple-light hover:underline text-sm">
-                            {t.forgotPassword.form?.backToLogin ?? 'Retour à la connexion'}
+                            {t.forgotPassword.form.backToLogin}
                         </Link>
                     </div>
                 ) : (
@@ -51,7 +51,7 @@ function ForgotPassword() {
 
                         {/* Email */}
                         <Input
-                            label={t.forgotPassword.form?.email ?? 'Email'}
+                            label={t.forgotPassword.form.email}
                             type="email"
                             id="email"
                             value={email}
@@ -66,8 +66,8 @@ function ForgotPassword() {
                         {/* Bouton */}
                         <Button type="submit" className="w-full mt-4" disabled={isLoading}>
                             {isLoading
-                                ? (t.forgotPassword.form?.submitting ?? 'Envoi…')
-                                : (t.forgotPassword.form?.submit ?? 'Envoyer le lien')}
+                                ? t.forgotPassword.form.submitting
+                                : t.forgotPassword.form.submit}
                         </Button>
                     </form>
                 )}
@@ -79,7 +79,7 @@ function ForgotPassword() {
                             to="/login"
                             className="text-purple-light hover:underline text-sm font-medium"
                         >
-                            {t.forgotPassword.form?.backToLogin ?? 'Retour à la connexion'}
+                            {t.forgotPassword.form.backToLogin}
                         </Link>
                     </div>
                 )}

@@ -4,13 +4,13 @@ import { Article, getMyFavorites } from '../services/blogService';
 interface UseUserFavoritesReturn {
     favorites: Article[];
     loadingFavorites: boolean;
-    favoritesError: string | null;
+    favoritesError: boolean;
 }
 
 export function useUserFavorites(): UseUserFavoritesReturn {
     const [favorites, setFavorites] = useState<Article[]>([]);
     const [loadingFavorites, setLoadingFavorites] = useState<boolean>(true);
-    const [favoritesError, setFavoritesError] = useState<string | null>(null);
+    const [favoritesError, setFavoritesError] = useState<boolean>(false);
 
     // charger les favoris au montage
     useEffect(() => {
@@ -23,7 +23,7 @@ export function useUserFavorites(): UseUserFavoritesReturn {
             })
             .catch((error) => {
                 if (cancelled) return;
-                setFavoritesError('Erreur lors du chargement des favoris');
+                setFavoritesError(true);
                 console.error(error);
             })
             .finally(() => {
