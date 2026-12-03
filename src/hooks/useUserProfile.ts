@@ -4,7 +4,7 @@ import * as authService from '../services/authService';
 import type { AuthAction, AuthUser } from '../context/AuthContext';
 import type { Translations } from '../context/LanguageContext';
 
-interface UseUserProfileReturn {
+export interface UseUserProfileReturn {
     profile: { firstname: string; lastname: string; email: string };
     loadingProfile: boolean;
     profileError: string | null;
