@@ -16,6 +16,7 @@ export interface AuthUser {
     email: string;
     is_staff: boolean;
     is_active: boolean;
+    is_two_factor_enabled: boolean;
 }
 interface AuthState {
     user: AuthUser | null;

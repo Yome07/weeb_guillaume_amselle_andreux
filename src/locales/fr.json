@@ -141,6 +141,21 @@
       "forgotPassword": "Mot de passe oublié ?",
       "noAccount": "Vous n’avez pas de compte ? Vous pouvez en",
       "createAccount": "créer un"
+    },
+    "twoFactor": {
+      "title": "Vérification en deux étapes",
+      "description": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+      "codeLabel": "Code de vérification",
+      "verifying": "Vérification...",
+      "submit": "Vérifier le code",
+      "cancel": "Revenir à la connexion",
+      "errors": {
+        "restart": "Recommencez la connexion pour demander un nouveau code.",
+        "invalidFormat": "Le code doit contenir exactement 6 chiffres.",
+        "invalidCode": "Code incorrect. Vérifiez-le puis réessayez.",
+        "expired": "La vérification a expiré. Reconnectez-vous avec votre email et votre mot de passe.",
+        "generic": "Impossible de vérifier le code. Veuillez réessayer."
+      }
     }
   },
   "forgotPassword": {
@@ -304,7 +319,36 @@
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
     "passwordMin": "Le mot de passe doit contenir au moins 8 caractères.",
     "passwordSuccess": "Mot de passe changé avec succès.",
-    "passwordError": "Erreur lors du changement de mot de passe"
+    "passwordError": "Erreur lors du changement de mot de passe",
+    "security": {
+      "title": "Sécurité",
+      "twoFactorTitle": "Authentification à deux facteurs",
+      "enabled": "La 2FA est activée sur votre compte.",
+      "disabled": "La 2FA est désactivée sur votre compte.",
+      "enable": "Activer la 2FA",
+      "disable": "Désactiver la 2FA",
+      "setupInstructions": "Scannez ce QR code avec votre application d’authentification, puis saisissez le code à six chiffres qu’elle affiche.",
+      "qrTitle": "QR code de configuration de la 2FA",
+      "manualKey": "Si vous ne pouvez pas scanner le QR code, saisissez cette clé manuellement :",
+      "codeLabel": "Code à six chiffres",
+      "confirmEnable": "Confirmer l’activation",
+      "confirmDisable": "Confirmer la désactivation",
+      "cancel": "Annuler",
+      "settingUp": "Préparation...",
+      "confirming": "Confirmation...",
+      "disabling": "Désactivation...",
+      "setupStarted": "Configuration prête. Ajoutez le compte dans votre application d’authentification.",
+      "enabledSuccess": "La 2FA a été activée.",
+      "disabledSuccess": "La 2FA a été désactivée.",
+      "errors": {
+        "invalidFormat": "Saisissez un code composé exactement de six chiffres.",
+        "invalidCode": "Code incorrect. Vérifiez-le puis réessayez.",
+        "alreadyEnabled": "La 2FA est déjà activée sur ce compte.",
+        "notEnabled": "La 2FA n’est pas activée sur ce compte.",
+        "setupRequired": "Commencez une configuration avant de la confirmer.",
+        "generic": "Une erreur est survenue lors de la gestion de la 2FA."
+      }
+    }
   },
   "admin": {
     "title": "Administration",

@@ -26,6 +26,7 @@ const user = {
     email: 'ada@example.com',
     is_staff: false,
     is_active: true,
+    is_two_factor_enabled: false,
 };
 
 const originalApiAdapter = api.defaults.adapter;

@@ -6,6 +6,8 @@ import {useUserArticles} from "../hooks/useUserArticles.ts";
 import {useUserProfile} from "../hooks/useUserProfile.ts";
 import {useUserFavorites} from "../hooks/useUserFavorites.ts";
 import { useLanguage } from "../context/LanguageContext.tsx";
+import { useTwoFactorSettings } from '../hooks/useTwoFactorSettings.ts';
+import { QRCodeSVG } from 'qrcode.react';
 
 type DashboardTab = 'articles' | 'favorites' | 'informations';
 
@@ -51,7 +53,22 @@ function Dashboard()
             favoritesError,
         } = useUserFavorites();
 
-
+        const {
+            setupData,
+            code,
+            setCode,
+            isLoading,
+            error,
+            message,
+            handleStartSetup,
+            handleConfirmSetup,
+            handleDisable,
+            cancelSetup,
+        } = useTwoFactorSettings(
+            state.user,
+            dispatch,
+            t.dashboard.security,
+        );
 
         const tabClass = (tab: DashboardTab) =>
             `px-6 py-2 rounded-xl text-sm font-medium transition ${
@@ -321,6 +338,150 @@ function Dashboard()
                                     {updatingPassword ? t.dashboard.changing : t.dashboard.changePassword}
                                 </button>
                             </form>
+                        </div>
+                        <div className="p-6 border-2 border-purple-light rounded-3xl bg-purple-dark">
+                            <h2 className="text-white font-bold text-lg mb-4">
+                                {t.dashboard.security.title}
+                            </h2>
+
+                            <p className="text-white mb-4">
+                                {state.user?.is_two_factor_enabled
+                                    ? t.dashboard.security.enabled
+                                    : t.dashboard.security.disabled}
+                            </p>
+
+                            {message && (
+                                <p className="text-green-400 text-sm mb-4" role="status">
+                                    {message}
+                                </p>
+                            )}
+
+                            {error && (
+                                <p className="text-red-400 text-sm mb-4" role="alert">
+                                    {error}
+                                </p>
+                            )}
+
+                            {state.user?.is_two_factor_enabled ? (
+                                // Formulaire de désactivation
+                                <form
+                                    onSubmit={handleDisable}
+                                    noValidate
+                                    className="space-y-4"
+                                >
+                                    <div>
+                                        <label
+                                            htmlFor="two-factor-disable-code"
+                                            className="block text-gray-400 text-sm mb-1"
+                                        >
+                                            {t.dashboard.security.codeLabel}
+                                        </label>
+
+                                        <input
+                                            id="two-factor-disable-code"
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete="one-time-code"
+                                            maxLength={6}
+                                            value={code}
+                                            onChange={(event) => setCode(event.target.value)}
+                                            aria-invalid={Boolean(error)}
+                                            className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-600"
+                                        />
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={isLoading}
+                                        className="px-6 py-2 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50"
+                                    >
+                                        {isLoading
+                                            ? t.dashboard.security.disabling
+                                            : t.dashboard.security.confirmDisable}
+                                    </button>
+                                </form>
+                            ) : setupData ? (
+                                // QR code, secret et formulaire de confirmation
+                                <div className="space-y-4">
+                                    <p className="text-white">
+                                        {t.dashboard.security.setupInstructions}
+                                    </p>
+
+                                    <div className="inline-block rounded-xl bg-white p-4">
+                                        <QRCodeSVG
+                                            value={setupData.provisioning_uri}
+                                            size={260}
+                                            title={t.dashboard.security.qrTitle}
+                                        />
+                                    </div>
+
+                                    <p className="text-white">
+                                        {t.dashboard.security.manualKey}
+                                    </p>
+
+                                    <code className="block break-all text-white">
+                                        {setupData.secret}
+                                    </code>
+
+                                    <form
+                                        onSubmit={handleConfirmSetup}
+                                        noValidate
+                                        className="space-y-4"
+                                    >
+                                        <div>
+                                            <label
+                                                htmlFor="two-factor-setup-code"
+                                                className="block text-gray-400 text-sm mb-1"
+                                            >
+                                                {t.dashboard.security.codeLabel}
+                                            </label>
+
+                                            <input
+                                                id="two-factor-setup-code"
+                                                type="text"
+                                                inputMode="numeric"
+                                                autoComplete="one-time-code"
+                                                maxLength={6}
+                                                value={code}
+                                                onChange={(event) => setCode(event.target.value)}
+                                                aria-invalid={Boolean(error)}
+                                                className="w-full bg-blue-gray-900 border border-purple-light rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-600"
+                                            />
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            disabled={isLoading}
+                                            className="px-6 py-2 rounded-xl text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition disabled:opacity-50"
+                                        >
+                                            {isLoading
+                                                ? t.dashboard.security.confirming
+                                                : t.dashboard.security.confirmEnable}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={cancelSetup}
+                                            disabled={isLoading}
+                                            className="ml-3 text-white underline disabled:opacity-50"
+                                        >
+                                            {t.dashboard.security.cancel}
+                                        </button>
+                                    </form>
+                                </div>
+                            ) : (
+                                // Bouton pour démarrer la configuration
+                                <button
+                                    type="button"
+                                    onClick={handleStartSetup}
+                                    disabled={isLoading}
+                                    className="px-6 py-2 rounded-xl text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition disabled:opacity-50"
+                                >
+                                    {isLoading
+                                        ? t.dashboard.security.settingUp
+                                        : t.dashboard.security.enable}
+                                </button>
+                            )}
                         </div>
                     </div>
                 )}

@@ -12,17 +12,86 @@ interface LoginUser {
     email: string;
     is_staff: boolean;
     is_active: boolean;
+    is_two_factor_enabled: boolean;
 }
 
-interface LoginResponse {
+interface LoginSuccessResponse {
+    message: string;
     access: string;
     user: LoginUser;
 }
 
+interface LoginTwoFactorRequiredResponse {
+    message: string;
+    requires_2fa: true;
+    two_factor_token: string;
+    user: LoginUser;
+}
+
+type LoginResponse =
+    | LoginSuccessResponse
+    | LoginTwoFactorRequiredResponse;
+
+interface  TwoFactorSetupResponse {
+    message: string;
+    secret: string;
+    provisioning_uri: string;
+}
+
+interface TwoFactorUserResponse {
+    message: string;
+    user: LoginUser;
+}
+
+type TwoFactorLoginVerifyResponse = LoginSuccessResponse;
+
+export async function setupTwoFactor(): Promise<TwoFactorSetupResponse> {
+    const response = await api.post<TwoFactorSetupResponse>(
+        '/users/2fa/setup/',
+    );
+    return response.data;
+}
+
+export async function confirmTwoFactor(code: string): Promise<TwoFactorUserResponse> {
+    const response = await api.post<TwoFactorUserResponse>(
+        '/users/2fa/confirm/',
+        { code },
+    );
+    return response.data;
+}
+
+export async function disableTwoFactor(code: string): Promise<TwoFactorUserResponse> {
+    const response = await api.post<TwoFactorUserResponse>(
+        '/users/2fa/disable/',
+        { code },
+    );
+    return response.data;
+}
+
+export async function verifyTwoFactorLogin(
+    twoFactorToken: string,
+    code: string,
+): Promise<TwoFactorLoginVerifyResponse> {
+    const response = await publicApi.post<TwoFactorLoginVerifyResponse>(
+        '/users/2fa/verify-login/',
+        {
+            two_factor_token: twoFactorToken,
+            code,
+        },
+    );
+
+    sessionStorage.setItem('access_token', response.data.access);
+
+    return response.data;
+}
+
 export async function login(payload: LoginPayload): Promise<LoginResponse> {
     const response = await publicApi.post<LoginResponse>('/users/login/', payload);
-    sessionStorage.setItem('access_token', response.data.access);
-    return response.data;
+    const data = response.data;
+    if ('access' in data) {
+        sessionStorage.setItem('access_token', data.access);
+    }
+    return data;
 }
 
 interface ProfileUpdateResponse {
