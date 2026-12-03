@@ -22,7 +22,7 @@ import axios from 'axios';
 type TwoFactorSetupData =
     Awaited<ReturnType<typeof setupTwoFactor>>;
 
-interface UseTwoFactorSettingsReturn {
+export interface UseTwoFactorSettingsReturn {
     setupData: TwoFactorSetupData | null;
 
     code: string;
