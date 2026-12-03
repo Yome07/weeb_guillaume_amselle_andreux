@@ -19,11 +19,20 @@ function Login() {
     password,
     error,
     isLoading,
+    requiresTwoFactor,
+    twoFactorCode,
     setEmail,
     setPassword,
+    setTwoFactorCode,
     handleSubmit: submitForm,
+    handleVerifyTwoFactor: verifyTwoFactorForm,
+    cancelTwoFactor,
   } = useLoginForm();
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => submitForm(event, t);
+
+  const handleVerifyTwoFactor = (event: FormEvent<HTMLFormElement>) =>
+      verifyTwoFactorForm(event, t);
 
   return (
     <>
@@ -32,53 +41,101 @@ function Login() {
 
         {/* Titre principal */}
         <h2 className="text-white font-extrabold text-4xl text-center">
-          {t.login.title}
+          {requiresTwoFactor
+              ? t.login.twoFactor.title
+              : t.login.title}
         </h2>
 
-        {/* Formulaire de connexion */}
-        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-8">
+        {requiresTwoFactor ? (
+            <form
+                onSubmit={handleVerifyTwoFactor}
+                className="w-full flex flex-col gap-8"
+            >
+              <p className="text-white text-center">
+                {t.login.twoFactor.description}
+              </p>
 
-          {/* Champ Email */}
-          <Input
-            label={t.login.form.email}
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+              <Input
+                  label={t.login.twoFactor.codeLabel}
+                  type="text"
+                  id="twoFactorCode"
+                  value={twoFactorCode}
+                  onChange={(event) => setTwoFactorCode(event.target.value)}
+              />
 
-          {/* Champ Password */}
-          <Input
-            label={t.login.form.password}
-            type="password"
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+              {error && (
+                  <p role="alert" className="text-red-400 text-sm text-center">
+                    {error}
+                  </p>
+              )}
 
-          {/* Affichage des erreurs API */}
-          {error && (
-              <p className="text-red-400 text-sm text-center">{error}</p>
-          )}
+              <Button
+                  type="submit"
+                  className="w-3/5 mx-auto"
+                  disabled={isLoading}
+              >
+                {isLoading
+                    ? t.login.twoFactor.verifying
+                    : t.login.twoFactor.submit}
+              </Button>
 
-          {/* Bouton de soumission */}
-          <Button type="submit" className="w-3/5 mx-auto" disabled={isLoading}>
-            {isLoading ? t.login.loading : t.login.form.submit}
-          </Button>
-        </form>
+              <button
+                  type="button"
+                  onClick={cancelTwoFactor}
+                  disabled={isLoading}
+                  className="text-white underline text-sm hover:text-purple-light disabled:opacity-50"
+              >
+                {t.login.twoFactor.cancel}
+              </button>
+            </form>
+        ) : (
+          <>
+            {/* Formulaire de connexion */}
+            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-8">
 
-        {/* Lien mot de passe oublié */}
-        <Link
-          to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-          className="text-white font-inter font-semibold text-sm text-center hover:text-purple-light transition"
-        >
-          {t.login.form.forgotPassword}
-        </Link>
+              {/* Champ Email */}
+              <Input
+                label={t.login.form.email}
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
 
-        {/* Texte inscription */}
-        <p className="text-gray-light font-poppins font-medium text-xs leading-5 text-center max-w-3/5">
-          {t.login.form.noAccount}{' '}<Link to="/register" className='text-white underline'>{t.login.form.createAccount}</Link>
-        </p>
+              {/* Champ Password */}
+              <Input
+                label={t.login.form.password}
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+
+              {/* Affichage des erreurs API */}
+              {error && (
+                  <p role="alert" className="text-red-400 text-sm text-center">{error}</p>
+              )}
+
+              {/* Bouton de soumission */}
+              <Button type="submit" className="w-3/5 mx-auto" disabled={isLoading}>
+                {isLoading ? t.login.loading : t.login.form.submit}
+              </Button>
+            </form>
+
+            {/* Lien mot de passe oublié */}
+            <Link
+              to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+              className="text-white font-inter font-semibold text-sm text-center hover:text-purple-light transition"
+            >
+              {t.login.form.forgotPassword}
+            </Link>
+
+            {/* Texte inscription */}
+            <p className="text-gray-light font-poppins font-medium text-xs leading-5 text-center max-w-3/5">
+              {t.login.form.noAccount}{' '}<Link to="/register" className='text-white underline'>{t.login.form.createAccount}</Link>
+            </p>
+          </>
+        )}
       </div>
     </>
   );

@@ -141,6 +141,21 @@
       "forgotPassword": "Forgot password?",
       "noAccount": "Don't have an account? You can",
       "createAccount": "create one"
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "description": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Verification code",
+      "verifying": "Verifying...",
+      "submit": "Verify code",
+      "cancel": "Return to login",
+      "errors": {
+        "restart": "Please log in again to request a new code.",
+        "invalidFormat": "The code must contain exactly 6 digits.",
+        "invalidCode": "Incorrect code. Check it and try again.",
+        "expired": "Verification expired. Log in again with your email and password.",
+        "generic": "Unable to verify the code. Please try again."
+      }
     }
   },
   "forgotPassword": {
@@ -304,7 +319,36 @@
     "passwordMismatch": "Passwords do not match.",
     "passwordMin": "The password must contain at least 8 characters.",
     "passwordSuccess": "Password changed successfully.",
-    "passwordError": "An error occurred while changing the password."
+    "passwordError": "An error occurred while changing the password.",
+    "security": {
+      "title": "Security",
+      "twoFactorTitle": "Two-factor authentication",
+      "enabled": "2FA is enabled on your account.",
+      "disabled": "2FA is disabled on your account.",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "setupInstructions": "Scan this QR code with your authenticator app, then enter the 6-digit code it displays.",
+      "qrTitle": "2FA setup QR code",
+      "manualKey": "If you cannot scan the QR code, enter this key manually:",
+      "codeLabel": "6-digit code",
+      "confirmEnable": "Confirm activation",
+      "confirmDisable": "Confirm deactivation",
+      "cancel": "Cancel",
+      "settingUp": "Preparing...",
+      "confirming": "Confirming...",
+      "disabling": "Disabling...",
+      "setupStarted": "Setup is ready. Add the account to your authenticator app.",
+      "enabledSuccess": "2FA has been enabled.",
+      "disabledSuccess": "2FA has been disabled.",
+      "errors": {
+        "invalidFormat": "Enter a code containing exactly 6 digits.",
+        "invalidCode": "Incorrect code. Check it and try again.",
+        "alreadyEnabled": "2FA is already enabled on this account.",
+        "notEnabled": "2FA is not enabled on this account.",
+        "setupRequired": "Start the setup before confirming it.",
+        "generic": "An error occurred while managing 2FA."
+      }
+    }
   },
   "admin": {
     "title": "Administration",
