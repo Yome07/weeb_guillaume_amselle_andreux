@@ -5,7 +5,7 @@ import translationsEn from '../locales/en.json';
 // Types
 type Language = 'fr' | 'en';
 
-type Translations = typeof translationsFr;
+export type Translations = typeof translationsFr;
 
 interface LanguageContextType {
     language: Language;
@@ -30,12 +30,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // Récupérer la langue sauvegardée ou utiliser 'fr' par défaut
     const [language, setLanguage] = useState<Language>(() => {
         const savedLanguage = localStorage.getItem('language');
-        return (savedLanguage as Language) || 'fr';
+        if (savedLanguage === 'fr' || savedLanguage === 'en') {
+            return savedLanguage;
+        }
+        return 'fr';
     });
 
     // Sauvegarder la langue dans le localStorage quand elle change
     useEffect(() => {
         localStorage.setItem('language', language);
+        document.documentElement.lang = language;
     }, [language]);
 
     /**

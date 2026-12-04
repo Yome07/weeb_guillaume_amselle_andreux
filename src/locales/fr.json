@@ -1,7 +1,23 @@
 {
   "common": {
     "language": "Français",
-    "languageCode": "fr"
+    "languageCode": "fr",
+    "loading": "Chargement...",
+    "saving": "Enregistrement...",
+    "submitting": "Envoi...",
+    "updating": "Mise à jour...",
+    "deleting": "Suppression...",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "networkError": "Erreur réseau. Veuillez réessayer.",
+    "backHome": "Retour à l'accueil",
+    "by": "Par",
+    "backToArticles": "Retour aux articles"
+  },
+  "languageToggle": {
+    "switchToEnglish": "Basculer vers l'anglais",
+    "switchToFrench": "Switch to French"
   },
   "header": {
     "logo": "Weeb",
@@ -18,9 +34,14 @@
     "mainNavAriaLabel": "Navigation principale",
     "mobileNavAriaLabel": "Navigation mobile"
   },
+  "navigation": {
+    "dashboard": "Mon compte",
+    "admin": "Administration",
+    "homeAriaLabel": "Weeb - Retour à l'accueil"
+  },
   "footer": {
     "logo": "Weeb",
-    "copyright": "@ 2025 Weeb, Inc. All rights reserved.",
+    "copyright": "© 2025 Weeb, Inc. Tous droits réservés.",
     "product": {
       "title": "PRODUIT",
       "pricing": "Tarifs",
@@ -111,23 +132,40 @@
   },
   "login": {
     "title": "Se connecter",
+    "loading": "Connexion...",
+    "errors": { "credentials": "Identifiants incorrects." },
     "form": {
       "email": "Email",
-      "password": "Password",
+      "password": "Mot de passe",
       "submit": "Se connecter",
       "forgotPassword": "Mot de passe oublié ?",
       "noAccount": "Vous n’avez pas de compte ? Vous pouvez en",
       "createAccount": "créer un"
+    },
+    "twoFactor": {
+      "title": "Vérification en deux étapes",
+      "description": "Saisissez le code à 6 chiffres de votre application d’authentification.",
+      "codeLabel": "Code de vérification",
+      "verifying": "Vérification...",
+      "submit": "Vérifier le code",
+      "cancel": "Revenir à la connexion",
+      "errors": {
+        "restart": "Recommencez la connexion pour demander un nouveau code.",
+        "invalidFormat": "Le code doit contenir exactement 6 chiffres.",
+        "invalidCode": "Code incorrect. Vérifiez-le puis réessayez.",
+        "expired": "La vérification a expiré. Reconnectez-vous avec votre email et votre mot de passe.",
+        "generic": "Impossible de vérifier le code. Veuillez réessayer."
+      }
     }
   },
   "forgotPassword": {
     "title": "Réinitialiser le mot de passe",
-    "description": "Entrez votre nouveau mot de passe pour le compte :",
+    "description": "Entrez votre adresse email pour recevoir un lien de réinitialisation.",
     "form": {
       "email": "Email",
       "password": "Nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
-      "submit": "Réinitialiser le mot de passe",
+      "submit": "Envoyer le lien de réinitialisation",
       "submitting": "Envoi…",
       "backToLogin": "Retour à la connexion",
       "resetSubmit": "Réinitialiser le mot de passe"
@@ -188,6 +226,168 @@
       "hasSpecialChar": "Au moins un caractère spécial (!@#$%^&*...)",
       "match": "Les mots de passe correspondent",
       "noMatch": "Les mots de passe ne correspondent pas"
+    },
+    "errors": {
+      "emailAlreadyExists": "Cette adresse email existe déjà.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "weakPassword": "Le mot de passe ne respecte pas les règles de sécurité.",
+      "default": "Une erreur est survenue lors de l’inscription."
+    },
+    "loading": "Inscription..."
+  },
+  "articleList": {
+    "title": "Le Blog",
+    "description": "Découvrez nos derniers articles.",
+    "create": "+ Nouvel article",
+    "loading": "Chargement des articles...",
+    "empty": "Aucun article pour le moment.",
+    "error": "Impossible de charger les articles."
+  },
+  "articleCreate": {
+    "title": "Nouvel article",
+    "description": "Partagez vos idées avec la communauté.",
+    "publish": "Publier l'article"
+  },
+  "articleForm": {
+    "title": "Titre",
+    "content": "Contenu",
+    "cancel": "Annuler",
+    "saving": "Sauvegarde...",
+    "titleRequired": "Le titre est requis.",
+    "titleMin": "Le titre doit contenir au moins 5 caractères.",
+    "contentRequired": "Le contenu est requis.",
+    "contentMin": "Le contenu doit contenir au moins 20 caractères.",
+    "publishError": "Une erreur est survenue lors de la publication.",
+    "editError": "Une erreur est survenue lors de la sauvegarde.",
+    "save": "Sauvegarder"
+  },
+  "articleDetail": {
+    "loading": "Chargement de l'article...",
+    "loadError": "Impossible de charger cet article.",
+    "deleteTitle": "Supprimer l'article",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible.",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "saving": "Sauvegarde...",
+    "deleting": "Suppression...",
+    "publishedOn": "Publié le",
+    "updatedOn": "Mis à jour le",
+    "favoriteUpdating": "Mise à jour des favoris",
+    "removeFavorite": "Retirer des favoris",
+    "addFavorite": "Ajouter aux favoris",
+    "loginToFavorite": "Connectez-vous pour ajouter aux favoris",
+    "deleteSuccess": "L'article a été supprimé avec succès.",
+    "deleteError": "Une erreur est survenue lors de la suppression.",
+    "favoriteError": "Une erreur est survenue lors de la mise à jour des favoris",
+    "saveError": "Une erreur est survenue lors de la sauvegarde."
+  },
+  "dashboard": {
+    "title": "Mon compte",
+    "welcome": "Bienvenue",
+    "description": "gérez vos articles et vos informations.",
+    "articlesTab": "Mes articles",
+    "view": "Voir",
+    "favoritesTab": "Mes favoris",
+    "informationTab": "Informations",
+    "deleteTitle": "Supprimer l'article",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible.",
+    "delete": "Supprimer",
+    "loadingArticles": "Chargement de vos articles...",
+    "articlesError": "Erreur lors du chargement des articles",
+    "emptyArticles": "Vous n'avez aucun article.",
+    "createArticle": "Créer un article",
+    "loadingFavorites": "Chargement de vos favoris...",
+    "emptyFavorites": "Vous n'avez aucun favori pour le moment.",
+    "favoritesError": "Erreur lors du chargement des favoris",
+    "loading": "Chargement...",
+    "profileTitle": "Mes informations",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "email": "Email",
+    "saveChanges": "Enregistrer les modifications",
+    "changingPassword": "Changer mon mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "changePassword": "Changer le mot de passe",
+    "updating": "Mise à jour...",
+    "changing": "Changement...",
+    "deleteSuccess": "Article supprimé avec succès.",
+    "deleteError": "Erreur lors de la suppression de l'article",
+    "profileSuccess": "Profil mis à jour avec succès.",
+    "profileError": "Erreur lors de la mise à jour du profil",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "passwordMin": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordSuccess": "Mot de passe changé avec succès.",
+    "passwordError": "Erreur lors du changement de mot de passe",
+    "security": {
+      "title": "Sécurité",
+      "twoFactorTitle": "Authentification à deux facteurs",
+      "enabled": "La 2FA est activée sur votre compte.",
+      "disabled": "La 2FA est désactivée sur votre compte.",
+      "enable": "Activer la 2FA",
+      "disable": "Désactiver la 2FA",
+      "setupInstructions": "Scannez ce QR code avec votre application d’authentification, puis saisissez le code à six chiffres qu’elle affiche.",
+      "qrTitle": "QR code de configuration de la 2FA",
+      "manualKey": "Si vous ne pouvez pas scanner le QR code, saisissez cette clé manuellement :",
+      "codeLabel": "Code à six chiffres",
+      "confirmEnable": "Confirmer l’activation",
+      "confirmDisable": "Confirmer la désactivation",
+      "cancel": "Annuler",
+      "settingUp": "Préparation...",
+      "confirming": "Confirmation...",
+      "disabling": "Désactivation...",
+      "setupStarted": "Configuration prête. Ajoutez le compte dans votre application d’authentification.",
+      "enabledSuccess": "La 2FA a été activée.",
+      "disabledSuccess": "La 2FA a été désactivée.",
+      "errors": {
+        "invalidFormat": "Saisissez un code composé exactement de six chiffres.",
+        "invalidCode": "Code incorrect. Vérifiez-le puis réessayez.",
+        "alreadyEnabled": "La 2FA est déjà activée sur ce compte.",
+        "notEnabled": "La 2FA n’est pas activée sur ce compte.",
+        "setupRequired": "Commencez une configuration avant de la confirmer.",
+        "generic": "Une erreur est survenue lors de la gestion de la 2FA."
+      }
     }
+  },
+  "admin": {
+    "title": "Administration",
+    "welcome": "gestion des articles et des utilisateurs.",
+    "articlesStat": "Articles",
+    "usersStat": "Utilisateurs",
+    "pendingStat": "En attente",
+    "articlesTab": "Articles",
+    "usersTab": "Utilisateurs",
+    "deleteTitle": "Supprimer l'article",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible.",
+    "delete": "Supprimer",
+    "loadingArticles": "Chargement des articles...",
+    "emptyArticles": "Aucun article.",
+    "loadingUsers": "Chargement des utilisateurs...",
+    "emptyUsers": "Aucun utilisateur.",
+    "view": "Voir",
+    "valid": "Validé",
+    "pending": "En attente",
+    "adminBadge": "Admin",
+    "joinedOn": "Inscrit le",
+    "deactivate": "Désactiver",
+    "validate": "Valider",
+    "demote": "Rétrograder",
+    "promote": "Promouvoir",
+    "ownAccount": "Votre compte",
+    "mustValidateFirst": "L'utilisateur doit être validé avant d'être promu",
+    "deleteSuccess": "Article supprimé avec succès.",
+    "deleteError": "Erreur lors de la suppression.",
+    "loadArticlesError": "Impossible de charger les articles.",
+    "loadUsersError": "Impossible de charger les utilisateurs.",
+    "userDeactivated": "Utilisateur désactivé.",
+    "userValidated": "Utilisateur validé.",
+    "adminRightsRemoved": "Droits admin retirés.",
+    "adminRightsGranted": "Droits admin accordés.",
+    "updateError": "Erreur lors de la modification."
+  },
+  "notFound": {
+    "message": "Cette page n'existe pas.",
+    "backHome": "Retour à l'accueil"
   }
 }

@@ -2,7 +2,7 @@
 
 ## Variables d'environnement
 
-Le projet utilise une variable d'environnement dans un fichier `.env` à la racine :
+Le projet utilise une variable d'environnement dans un fichier `../.env.production` à la racine :
 VITE_API_URL=http://localhost:8000
 
 Elle est lue dans `api.ts` :

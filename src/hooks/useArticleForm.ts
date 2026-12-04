@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createArticle } from '../services/blogService';
+import type { Translations } from '../context/LanguageContext';
 
 interface UseArticleFormReturn {
     title: string;
@@ -18,7 +19,7 @@ interface UseArticleFormReturn {
  *
  * @returns {UseArticleFormReturn} - État et fonctions pour gérer le formulaire
  */
-export function useArticleForm(): UseArticleFormReturn {
+export function useArticleForm(t: Translations): UseArticleFormReturn {
     const navigate = useNavigate();
     const [title, setTitle] = useState<string>('');
     const [content, setContent] = useState<string>('');
@@ -37,15 +38,15 @@ export function useArticleForm(): UseArticleFormReturn {
         const newErrors: Record<string, string> = {};
 
         if (!title.trim()) {
-            newErrors.title = 'Le titre est requis.';
+            newErrors.title = t.articleForm.titleRequired;
         } else if (title.trim().length < 5) {
-            newErrors.title = 'Le titre doit contenir au moins 5 caractères.';
+            newErrors.title = t.articleForm.titleMin;
         }
 
         if (!content.trim()) {
-            newErrors.content = 'Le contenu est requis.';
+            newErrors.content = t.articleForm.contentRequired;
         } else if (content.trim().length < 20) {
-            newErrors.content = 'Le contenu doit contenir au moins 20 caractères.';
+            newErrors.content = t.articleForm.contentMin;
         }
 
         if (Object.keys(newErrors).length > 0) {
@@ -60,8 +61,8 @@ export function useArticleForm(): UseArticleFormReturn {
             setContent('');
             setErrors({});
             navigate(`/blog/${article.slug}`);
-        } catch (err: any) {
-            setApiError(err.message || "Une erreur est survenue lors de la publication.");
+        } catch {
+            setApiError(t.articleForm.publishError);
         } finally {
             setIsLoading(false);
         }

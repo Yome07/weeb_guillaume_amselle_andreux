@@ -3,6 +3,7 @@ import Button from '../components/ui/Button';
 import { useLanguage } from '../context/LanguageContext';
 import { useContactForm } from '../hooks/useContactForm';
 import Textarea from '../components/ui/Textarea';
+import type { FormEvent } from 'react';
 
 /**
  * Page de contact (Contact)
@@ -25,8 +26,9 @@ function Contact() {
         setEmail,
         setSubject,
         setMessage,
-        handleSubmit,
+        handleSubmit: submitForm,
     } = useContactForm();
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => submitForm(event, t.common.networkError);
 
 
     return (

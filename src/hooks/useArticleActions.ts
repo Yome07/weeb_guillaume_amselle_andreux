@@ -1,10 +1,12 @@
-import { useState, FormEvent } from 'react';
-import { deleteArticle, updateArticle, Article } from '../services/blogService';
+import { useEffect, useState, FormEvent } from 'react';
+import { deleteArticle, updateArticle, addArticleFavorite, removeArticleFavorite, Article } from '../services/blogService';
 import { useAuth } from '../context/AuthContext';
+import type { Translations } from '../context/LanguageContext';
 
 interface UseArticleActionsProps {
     slug: string;
     article: Article | null;
+    t: Translations;
 }
 
 interface UseArticleActionsReturn {
@@ -31,14 +33,19 @@ interface UseArticleActionsReturn {
 
     // Article courant (mis à jour après édition)
     displayArticle: Article | null;
-    isAuthor: boolean;
+    canManageArticle: boolean;
+
+    // Favoris
+    isUpdatingFavorite: boolean;
+    favoriteError: string | null;
+    handleToggleFavorite: () => Promise<void>;
 }
 
 /**
  * Hook pour gérer les actions sur un article (édition et suppression)
  * Utilisé dans ArticleDetail
  */
-export function useArticleActions({ slug, article }: UseArticleActionsProps): UseArticleActionsReturn {
+export function useArticleActions({ slug, article, t }: UseArticleActionsProps): UseArticleActionsReturn {
     const { state } = useAuth();
 
     // États suppression
@@ -56,22 +63,30 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
     const [editErrors, setEditErrors] = useState<Record<string, string>>({});
     const [currentArticle, setCurrentArticle] = useState<Article | null>(article);
 
-    // Synchroniser currentArticle avec article au chargement
-    if (article && !currentArticle) {
+    // États favoris
+    const [isUpdatingFavorite, setIsUpdatingFavorite] = useState<boolean>(false);
+    const [favoriteError, setFavoriteError] = useState<string | null>(null);
+
+    useEffect(() => {
         setCurrentArticle(article);
-    }
+    }, [article]);
 
     const displayArticle = currentArticle ?? article;
 
-    // Vérifier si l'utilisateur connecté est l'auteur de l'article
-    const isAuthor = state.user?.id === displayArticle?.author.id;
+    // Vérifier si l'utilisateur connecté est autorisé à éditer l'article
+    const user = state.user;
+    const canManageArticle = Boolean(
+        user?.is_active &&
+        displayArticle &&
+        (user.id === displayArticle.author.id || user.is_staff)
+    );
 
     // Passer en mode édition
     const handleEditStart = () => {
         if (!displayArticle) return;
         setEditTitle(displayArticle.title);
         setEditContent(displayArticle.content);
-        setEditError(null);
+            setEditError(null);
         setEditErrors({});
         setIsEditing(true);
     };
@@ -82,8 +97,8 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         if (!slug) return;
 
         const newErrors: Record<string, string> = {};
-        if (!editTitle.trim()) newErrors.title = 'Le titre est requis.';
-        if (!editContent.trim()) newErrors.content = 'Le contenu est requis.';
+        if (!editTitle.trim()) newErrors.title = t.articleForm.titleRequired;
+        if (!editContent.trim()) newErrors.content = t.articleForm.contentRequired;
 
         if (Object.keys(newErrors).length > 0) {
             setEditErrors(newErrors);
@@ -100,7 +115,7 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
             setCurrentArticle(updated);
             setIsEditing(false);
         } catch {
-            setEditError('Une erreur est survenue lors de la sauvegarde.');
+            setEditError(t.articleDetail.saveError);
         } finally {
             setIsSaving(false);
         }
@@ -115,11 +130,32 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
             await deleteArticle(slug);
             setSuccessMessage('L\'article a été supprimé avec succès.');
         } catch {
-            setDeleteError('Une erreur est survenue lors de la suppression.');
+            setDeleteError(t.articleDetail.deleteError);
         } finally {
             setIsDeleting(false);
         }
     };
+
+    const handleToggleFavorite = async (): Promise<void> =>
+    {
+        if (displayArticle === null || !user?.is_active || isUpdatingFavorite || slug ==='') return;
+        const favoriteAction =
+            displayArticle.is_favorite ? removeArticleFavorite : addArticleFavorite;
+        setIsUpdatingFavorite(true);
+        setFavoriteError(null);
+        try {
+            const favoriteResponse = await favoriteAction(slug);
+            setCurrentArticle({
+                ...displayArticle,
+                is_favorite: favoriteResponse.is_favorite,
+                favorites_count: favoriteResponse.favorites_count,
+            });
+        } catch {
+            setFavoriteError(t.articleDetail.favoriteError);
+        } finally {
+            setIsUpdatingFavorite(false);
+        }
+    }
 
     return {
         isDeleting,
@@ -140,6 +176,9 @@ export function useArticleActions({ slug, article }: UseArticleActionsProps): Us
         handleEditStart,
         handleEditSave,
         displayArticle,
-        isAuthor,
+        canManageArticle,
+        isUpdatingFavorite,
+        favoriteError,
+        handleToggleFavorite,
     };
 }

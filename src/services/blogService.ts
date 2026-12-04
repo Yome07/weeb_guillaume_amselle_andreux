@@ -1,20 +1,18 @@
 import api, { publicApi } from './api';
 
 export interface ArticleAuthor {
-    id: number;
-    email: string;
+    id: string; // UUID
     first_name: string;
     last_name: string;
-    is_staff: boolean;
-    is_active: boolean;
 }
 
 export interface Article {
-    id: number;
     author: ArticleAuthor;
     title: string;
     content: string;
     slug: string;
+    favorites_count: number;
+    is_favorite: boolean;
     created_at: string;
     updated_at: string;
 }
@@ -29,14 +27,23 @@ export interface ArticleUpdatePayload {
     content: string;
 }
 
+export interface FavoriteActionResponse {
+    message: string;
+    is_favorite: boolean;
+    favorites_count: number;
+}
+
 // Lecture publique — pas besoin de token
 export async function getArticles(): Promise<Article[]> {
     const response = await publicApi.get<Article[]>('/articles/');
     return response.data;
 }
 
-export async function getArticle(slug: string): Promise<Article> {
-    const response = await publicApi.get<Article>(`/articles/${slug}/`);
+export async function getArticle(slug: string, isAuthenticated: boolean): Promise<Article> {
+    const url = `/articles/${slug}/`;
+    const response = isAuthenticated
+        ? await api.get<Article>(url)
+        : await publicApi.get<Article>(url);
     return response.data;
 }
 
@@ -55,4 +62,24 @@ export async function updateArticle(slug: string, payload: ArticleUpdatePayload)
 // Suppression protégée — seul le propriétaire peut supprimer
 export async function deleteArticle(slug: string): Promise<void> {
     await api.delete(`/articles/${slug}/`);
+}
+
+export async function getMyArticles(): Promise<Article[]> {
+    const response = await api.get<Article[]>('/users/me/articles/');
+    return response.data;
+}
+
+export async function addArticleFavorite(slug: string): Promise<FavoriteActionResponse> {
+    const response = await api.post<FavoriteActionResponse>(`/articles/${slug}/favorite/`);
+    return response.data;
+}
+
+export async function removeArticleFavorite(slug: string): Promise<FavoriteActionResponse> {
+    const response = await api.delete<FavoriteActionResponse>(`/articles/${slug}/favorite/`);
+    return response.data;
+}
+
+export async function getMyFavorites(): Promise<Article[]> {
+    const response = await api.get<Article[]>('/users/me/favorites/');
+    return response.data;
 }

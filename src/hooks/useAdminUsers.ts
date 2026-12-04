@@ -4,9 +4,9 @@ import { getAdminUsers, updateAdminUser, type AdminUser } from '../services/admi
 interface UseAdminUsersReturn {
     users: AdminUser[];
     loadingUsers: boolean;
-    usersError: string | null;
+    usersError: 'load' | null;
     updatingUserId: string | null;
-    userActionMessage: string | null;
+    userActionMessage: 'deactivated' | 'validated' | 'adminRemoved' | 'adminGranted' | 'updateError' | null;
     pendingUsers: AdminUser[];
     handleToggleUserActive: (user: AdminUser) => Promise<void>;
     handleToggleUserStaff: (user: AdminUser) => Promise<void>;
@@ -19,9 +19,9 @@ interface UseAdminUsersReturn {
 export function useAdminUsers(): UseAdminUsersReturn {
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [loadingUsers, setLoadingUsers] = useState<boolean>(true);
-    const [usersError, setUsersError] = useState<string | null>(null);
+    const [usersError, setUsersError] = useState<'load' | null>(null);
     const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
-    const [userActionMessage, setUserActionMessage] = useState<string | null>(null);
+    const [userActionMessage, setUserActionMessage] = useState<'deactivated' | 'validated' | 'adminRemoved' | 'adminGranted' | 'updateError' | null>(null);
 
     // Chargement des utilisateurs à l'initialisation du composant
     useEffect(() => {
@@ -29,7 +29,7 @@ export function useAdminUsers(): UseAdminUsersReturn {
 
         getAdminUsers()
             .then((data) => { if (!cancelled) setUsers(data); })
-            .catch(() => { if (!cancelled) setUsersError('Impossible de charger les utilisateurs.'); })
+            .catch(() => { if (!cancelled) setUsersError('load'); })
             .finally(() => { if (!cancelled) setLoadingUsers(false); });
 
         return () => { cancelled = true; };
@@ -44,10 +44,9 @@ export function useAdminUsers(): UseAdminUsersReturn {
         try {
             const updated = await updateAdminUser(user.id, { is_active: !user.is_active });
             setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, ...updated } : u));
-            setUserActionMessage(user.is_active ? 'Utilisateur désactivé.' : 'Utilisateur validé.');
-        } catch (err: any) {
-            const message = err?.response?.data?.message;
-            setUserActionMessage(message || 'Erreur lors de la modification.');
+            setUserActionMessage(user.is_active ? 'deactivated' : 'validated');
+        } catch {
+            setUserActionMessage('updateError');
         } finally {
             setUpdatingUserId(null);
         }
@@ -60,10 +59,9 @@ export function useAdminUsers(): UseAdminUsersReturn {
         try {
             const updated = await updateAdminUser(user.id, { is_staff: !user.is_staff });
             setUsers((prev) => prev.map((u) => u.id === user.id ? { ...u, ...updated } : u));
-            setUserActionMessage(user.is_staff ? 'Droits admin retirés.' : 'Droits admin accordés.');
-        } catch (err: any) {
-            const message = err?.response?.data?.message;
-            setUserActionMessage(message || 'Erreur lors de la modification.');
+            setUserActionMessage(user.is_staff ? 'adminRemoved' : 'adminGranted');
+        } catch {
+            setUserActionMessage('updateError');
         } finally {
             setUpdatingUserId(null);
         }

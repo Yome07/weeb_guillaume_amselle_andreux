@@ -69,7 +69,7 @@ function Header() {
               {/* Logo Weeb */}
               <Link
                 to="/"
-                aria-label="Weeb - Retour à l'accueil"
+                aria-label={t.navigation.homeAriaLabel}
               >
                 <h1 className="text-white font-bold text-3xl hover:text-purple-light transition cursor-pointer">
                   {t.header.logo}
@@ -91,8 +91,11 @@ function Header() {
                     {link.name}
                   </Link>
                 ))}
+                {state.user?.is_active && (
+                    <Link to="/dashboard" className={navLinkClass}>{t.navigation.dashboard}</Link>
+                )}
                 {state.user?.is_staff && (
-                    <Link to="/admin" className={navLinkClass}>Admin</Link>
+                    <Link to="/admin" className={navLinkClass}>{t.navigation.admin}</Link>
                 )}
               </nav>
             </div>
@@ -108,7 +111,7 @@ function Header() {
                     {state.user.first_name}
                   </span>
                     <button onClick={handleLogout} className={navLinkClass}>
-                      {t.header.logout ?? 'Déconnexion'}
+                      {t.header.logout}
                     </button>
                   </>
               ) : (
@@ -172,8 +175,11 @@ function Header() {
               {link.name}
             </Link>
           ))}
+          {state.user?.is_active && (
+              <Link to="/dashboard" className={mobileNavLinkClass}>{t.navigation.dashboard}</Link>
+          )}
           {state.user?.is_staff && (
-              <Link to="/admin" className={mobileNavLinkClass}>Admin</Link>
+              <Link to="/admin" className={mobileNavLinkClass}>{t.navigation.admin}</Link>
           )}
 
           {/* Séparateur */}
@@ -183,7 +189,7 @@ function Header() {
               <>
                 <span className="text-white font-medium text-xl">{state.user.first_name}</span>
                 <button onClick={handleLogout} className="text-white font-medium text-xl hover:text-purple-light transition">
-                  {t.header.logout ?? 'Déconnexion'}
+                  {t.header.logout}
                 </button>
               </>
           ) : (

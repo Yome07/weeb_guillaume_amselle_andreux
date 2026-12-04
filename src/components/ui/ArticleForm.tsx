@@ -2,6 +2,7 @@ import { FormEvent } from 'react';
 import Input from './Input';
 import Textarea from './Textarea';
 import Button from './Button';
+import type { Translations } from '../../context/LanguageContext';
 
 interface ArticleFormProps {
     title: string;
@@ -10,6 +11,7 @@ interface ArticleFormProps {
     apiError: string | null;
     isLoading: boolean;
     submitLabel: string;
+    labels: Translations['articleForm'];
     onTitleChange: (value: string) => void;
     onContentChange: (value: string) => void;
     onSubmit: (e: FormEvent<HTMLFormElement>) => void;
@@ -27,6 +29,7 @@ function ArticleForm({
                          apiError,
                          isLoading,
                          submitLabel,
+                         labels,
                          onTitleChange,
                          onContentChange,
                          onSubmit,
@@ -38,7 +41,7 @@ function ArticleForm({
             {/* Titre de l'article */}
             <div>
                 <Input
-                    label="Titre"
+                    label={labels.title}
                     type="text"
                     id="title"
                     value={title}
@@ -52,7 +55,7 @@ function ArticleForm({
             {/* Contenu */}
             <div>
                 <Textarea
-                    label="Contenu"
+                    label={labels.content}
                     id="content"
                     value={content}
                     onChange={(e) => onContentChange(e.target.value)}
@@ -77,11 +80,11 @@ function ArticleForm({
                         disabled={isLoading}
                         className="text-white hover:text-purple-light text-sm font-medium transition disabled:opacity-50"
                     >
-                        Annuler
+                        {labels.cancel}
                     </button>
                 )}
                 <Button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Sauvegarde...' : submitLabel}
+                    {isLoading ? labels.saving : submitLabel}
                 </Button>
             </div>
         </form>

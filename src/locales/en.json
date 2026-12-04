@@ -1,7 +1,23 @@
 {
   "common": {
     "language": "English",
-    "languageCode": "en"
+    "languageCode": "en",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "submitting": "Submitting...",
+    "updating": "Updating...",
+    "deleting": "Deleting...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "networkError": "Network error. Please try again.",
+    "backHome": "Back to home",
+    "by": "By",
+    "backToArticles": "Back to articles"
+  },
+  "languageToggle": {
+    "switchToEnglish": "Switch to English",
+    "switchToFrench": "Basculer vers le français"
   },
   "header": {
     "logo": "Weeb",
@@ -18,9 +34,14 @@
     "mainNavAriaLabel": "Main navigation",
     "mobileNavAriaLabel": "Mobile navigation"
   },
+  "navigation": {
+    "dashboard": "My account",
+    "admin": "Administration",
+    "homeAriaLabel": "Weeb - Back to home"
+  },
   "footer": {
     "logo": "Weeb",
-    "copyright": "@ 2025 Weeb, Inc. All rights reserved.",
+    "copyright": "© 2025 Weeb, Inc. All rights reserved.",
     "product": {
       "title": "PRODUCT",
       "pricing": "Pricing",
@@ -111,6 +132,8 @@
   },
   "login": {
     "title": "Log In",
+    "loading": "Signing in...",
+    "errors": { "credentials": "Incorrect email or password." },
     "form": {
       "email": "Email",
       "password": "Password",
@@ -118,16 +141,31 @@
       "forgotPassword": "Forgot password?",
       "noAccount": "Don't have an account? You can",
       "createAccount": "create one"
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "description": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Verification code",
+      "verifying": "Verifying...",
+      "submit": "Verify code",
+      "cancel": "Return to login",
+      "errors": {
+        "restart": "Please log in again to request a new code.",
+        "invalidFormat": "The code must contain exactly 6 digits.",
+        "invalidCode": "Incorrect code. Check it and try again.",
+        "expired": "Verification expired. Log in again with your email and password.",
+        "generic": "Unable to verify the code. Please try again."
+      }
     }
   },
   "forgotPassword": {
     "title": "Reset Password",
-    "description": "Enter your new password for the account:",
+    "description": "Enter your email address to receive a password reset link.",
     "form": {
       "email": "Email",
       "password": "New Password",
       "confirmPassword": "Confirm Password",
-      "submit": "Reset Password",
+      "submit": "Send reset link",
       "submitting": "Submitting…",
       "backToLogin": "Back to Login",
       "resetSubmit": "Reset Password"
@@ -188,6 +226,168 @@
       "hasSpecialChar": "At least one special character (!@#$%^&*...)",
       "match": "Passwords match",
       "noMatch": "Passwords do not match"
+    },
+    "errors": {
+      "emailAlreadyExists": "This email address is already in use.",
+      "passwordMismatch": "Passwords do not match.",
+      "weakPassword": "The password does not meet the security requirements.",
+      "default": "An error occurred during registration."
+    },
+    "loading": "Signing up..."
+  },
+  "articleList": {
+    "title": "The Blog",
+    "description": "Discover our latest articles.",
+    "create": "+ New article",
+    "loading": "Loading articles...",
+    "empty": "There are no articles yet.",
+    "error": "Unable to load articles."
+  },
+  "articleCreate": {
+    "title": "New article",
+    "description": "Share your ideas with the community.",
+    "publish": "Publish article"
+  },
+  "articleForm": {
+    "title": "Title",
+    "content": "Content",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "titleRequired": "A title is required.",
+    "titleMin": "The title must contain at least 5 characters.",
+    "contentRequired": "Content is required.",
+    "contentMin": "The content must contain at least 20 characters.",
+    "publishError": "An error occurred while publishing the article.",
+    "editError": "An error occurred while saving the article.",
+    "save": "Save"
+  },
+  "articleDetail": {
+    "loading": "Loading article...",
+    "loadError": "Unable to load this article.",
+    "deleteTitle": "Delete article",
+    "deleteConfirm": "Are you sure you want to delete this article? This action cannot be undone.",
+    "delete": "Delete",
+    "edit": "Edit",
+    "saving": "Saving...",
+    "deleting": "Deleting...",
+    "publishedOn": "Published on",
+    "updatedOn": "Updated on",
+    "favoriteUpdating": "Updating favorites",
+    "removeFavorite": "Remove from favorites",
+    "addFavorite": "Add to favorites",
+    "loginToFavorite": "Log in to add this article to your favorites",
+    "deleteSuccess": "The article was deleted successfully.",
+    "deleteError": "An error occurred while deleting the article.",
+    "favoriteError": "An error occurred while updating favorites.",
+    "saveError": "An error occurred while saving the article."
+  },
+  "dashboard": {
+    "title": "My account",
+    "welcome": "Welcome",
+    "description": "manage your articles and account information.",
+    "articlesTab": "My articles",
+    "view": "View",
+    "favoritesTab": "My favorites",
+    "informationTab": "Information",
+    "deleteTitle": "Delete article",
+    "deleteConfirm": "Are you sure you want to delete this article? This action cannot be undone.",
+    "delete": "Delete",
+    "loadingArticles": "Loading your articles...",
+    "articlesError": "An error occurred while loading your articles.",
+    "emptyArticles": "You don't have any articles.",
+    "createArticle": "Create an article",
+    "loadingFavorites": "Loading your favorites...",
+    "emptyFavorites": "You don't have any favorites yet.",
+    "favoritesError": "An error occurred while loading your favorites.",
+    "loading": "Loading...",
+    "profileTitle": "My information",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "saveChanges": "Save changes",
+    "changingPassword": "Change my password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "changePassword": "Change password",
+    "updating": "Updating...",
+    "changing": "Changing...",
+    "deleteSuccess": "Article deleted successfully.",
+    "deleteError": "An error occurred while deleting the article.",
+    "profileSuccess": "Profile updated successfully.",
+    "profileError": "An error occurred while updating the profile.",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordMin": "The password must contain at least 8 characters.",
+    "passwordSuccess": "Password changed successfully.",
+    "passwordError": "An error occurred while changing the password.",
+    "security": {
+      "title": "Security",
+      "twoFactorTitle": "Two-factor authentication",
+      "enabled": "2FA is enabled on your account.",
+      "disabled": "2FA is disabled on your account.",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "setupInstructions": "Scan this QR code with your authenticator app, then enter the 6-digit code it displays.",
+      "qrTitle": "2FA setup QR code",
+      "manualKey": "If you cannot scan the QR code, enter this key manually:",
+      "codeLabel": "6-digit code",
+      "confirmEnable": "Confirm activation",
+      "confirmDisable": "Confirm deactivation",
+      "cancel": "Cancel",
+      "settingUp": "Preparing...",
+      "confirming": "Confirming...",
+      "disabling": "Disabling...",
+      "setupStarted": "Setup is ready. Add the account to your authenticator app.",
+      "enabledSuccess": "2FA has been enabled.",
+      "disabledSuccess": "2FA has been disabled.",
+      "errors": {
+        "invalidFormat": "Enter a code containing exactly 6 digits.",
+        "invalidCode": "Incorrect code. Check it and try again.",
+        "alreadyEnabled": "2FA is already enabled on this account.",
+        "notEnabled": "2FA is not enabled on this account.",
+        "setupRequired": "Start the setup before confirming it.",
+        "generic": "An error occurred while managing 2FA."
+      }
     }
+  },
+  "admin": {
+    "title": "Administration",
+    "welcome": "manage articles and users.",
+    "articlesStat": "Articles",
+    "usersStat": "Users",
+    "pendingStat": "Pending",
+    "articlesTab": "Articles",
+    "usersTab": "Users",
+    "deleteTitle": "Delete article",
+    "deleteConfirm": "Are you sure you want to delete this article? This action cannot be undone.",
+    "delete": "Delete",
+    "loadingArticles": "Loading articles...",
+    "emptyArticles": "No articles.",
+    "loadingUsers": "Loading users...",
+    "emptyUsers": "No users.",
+    "view": "View",
+    "valid": "Approved",
+    "pending": "Pending",
+    "adminBadge": "Admin",
+    "joinedOn": "Joined on",
+    "deactivate": "Deactivate",
+    "validate": "Approve",
+    "demote": "Demote",
+    "promote": "Promote",
+    "ownAccount": "Your account",
+    "mustValidateFirst": "The user must be approved before being promoted.",
+    "deleteSuccess": "Article deleted successfully.",
+    "deleteError": "An error occurred while deleting the article.",
+    "loadArticlesError": "Unable to load articles.",
+    "loadUsersError": "Unable to load users.",
+    "userDeactivated": "User deactivated.",
+    "userValidated": "User approved.",
+    "adminRightsRemoved": "Admin rights removed.",
+    "adminRightsGranted": "Admin rights granted.",
+    "updateError": "An error occurred while updating."
+  },
+  "notFound": {
+    "message": "This page does not exist.",
+    "backHome": "Back to home"
   }
 }
